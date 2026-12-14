@@ -314,7 +314,7 @@ const LandingPage: React.FC = () => {
             </ul>
 
             <div className="mx-auto mt-7 max-w-sm">
-              <BuyButton onClick={openPaymentModal} label={`Start earning for ${country.formattedPrice}`} />
+              <BuyButton onClick={openPaymentModal} label={`12 Courses for ${country.formattedPrice}`} />
               <p className="mt-3 text-[13px] text-ink/55">
                 <span className="line-through">{country.formattedOriginalPrice}</span> · One-time payment · Ends in <Countdown className="font-semibold text-clay" />
               </p>
