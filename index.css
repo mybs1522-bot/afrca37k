@@ -84,3 +84,53 @@ html { scroll-behavior: auto; }
 @keyframes floatSlow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
 
 body { background: #f7f9fb; }
+
+/* ═══ Africa premium: shared styles ═══ */
+/* bogolan / mudcloth pattern: dashes, dots and crosses (gold on dark, ink on light) */
+.mudcloth-dark {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' fill='none' stroke='%23c9973b' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4 8h8M18 8h8M32 8h8M46 8h6' opacity='.55'/%3E%3Cpath d='M10 22l6 6M16 22l-6 6M38 22l6 6M44 22l-6 6' opacity='.45'/%3E%3Ccircle cx='28' cy='25' r='1.4' fill='%23c9973b' stroke='none' opacity='.5'/%3E%3Cpath d='M4 42h8M18 42h8M32 42h8M46 42h6' opacity='.55'/%3E%3Ccircle cx='14' cy='50' r='1.2' fill='%23c9973b' stroke='none' opacity='.4'/%3E%3Ccircle cx='42' cy='50' r='1.2' fill='%23c9973b' stroke='none' opacity='.4'/%3E%3C/svg%3E");
+  background-size: 56px 56px;
+}
+.mudcloth-light {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' fill='none' stroke='%23f15a22' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M4 8h8M18 8h8M32 8h8M46 8h6' opacity='.16'/%3E%3Cpath d='M10 22l6 6M16 22l-6 6M38 22l6 6M44 22l-6 6' opacity='.12'/%3E%3Ccircle cx='28' cy='25' r='1.4' fill='%23f15a22' stroke='none' opacity='.14'/%3E%3Cpath d='M4 42h8M18 42h8M32 42h8M46 42h6' opacity='.16'/%3E%3C/svg%3E");
+  background-size: 56px 56px;
+}
+/* fade a pattern layer out towards the bottom */
+.fade-b { -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
+/* thin woven band: clay, gold, forest, ink */
+.kente-stripe {
+  background: repeating-linear-gradient(90deg,
+    #b8461f 0 18px, #c9973b 18px 28px, #1f5e3b 28px 40px, #17110d 40px 44px, #c9973b 44px 48px);
+}
+/* primary buy button: banner orange, chunky edge, big tap target */
+.btn-buy {
+  display: inline-block;
+  border-radius: 14px;
+  padding: 1rem 1.3rem;
+  color: #fff;
+  text-align: center;
+  background: linear-gradient(180deg, #ff6a2b 0%, #f15a22 55%, #e04a12 100%);
+  box-shadow: 0 4px 0 #17110d, 0 14px 26px -12px rgba(241, 90, 34, 0.75);
+  border: 2px solid #17110d;
+  transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-buy:hover { filter: brightness(1.05); }
+.btn-buy:active { transform: translateY(3px); box-shadow: 0 1px 0 #17110d, 0 6px 14px -8px rgba(241, 90, 34, 0.6); }
+/* headings: heavy, tight sans like the banners */
+.font-heading { font-family: Inter, system-ui, sans-serif; font-weight: 900; letter-spacing: -0.035em; }
+/* handwritten accent, like "Learn to" / "Best Part?" on the banners */
+.font-script { font-family: Yellowtail, 'Brush Script MT', cursive; font-weight: 400; letter-spacing: 0; }
+/* gold hairline border for premium cards */
+.gold-ring { box-shadow: 0 0 0 1px rgba(201,151,59,.45), 0 30px 60px -30px rgba(23,17,13,.35); }
+/* fade the edges of scrolling rows */
+.edge-fade { -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.text-balance { text-wrap: balance; }
+.text-pretty { text-wrap: pretty; }
+/* payment sheet slides up from the bottom on phones */
+@keyframes sheet-in { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.sheet-in { animation: sheet-in .28s cubic-bezier(.22,1,.36,1); }
+@media (prefers-reduced-motion: reduce) {
+  .sheet-in { animation: none; } .btn-buy { transition: none; }
+  .animate-scroll-left, .animate-scroll-right { animation: none; }
+}

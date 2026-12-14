@@ -12,10 +12,16 @@ export default {
       fontFamily: {
         sans: ['Inter', 'Outfit', 'system-ui', 'sans-serif'],
         display: ['Space Grotesk', 'sans-serif'],
-        serif: ['Playfair Display', 'serif'],
+        serif: ['Fraunces', 'Georgia', 'serif'],
         mono: ['JetBrains Mono', 'monospace'],
       },
       colors: {
+        ivory: '#fbf8f4',
+        sand: { DEFAULT: '#efe5d6', deep: '#e2d3bc' },
+        ink: { DEFAULT: '#17110d', soft: '#241a14', line: '#3a2c22' },
+        clay: { DEFAULT: '#f15a22', deep: '#c2410c', light: '#fde6da' },
+        gold: { DEFAULT: '#c9973b', light: '#e9c77b', pale: '#f7ecd4' },
+        forest: { DEFAULT: '#1f5e3b', light: '#e3efe6' },
         glass: {
           100: 'rgba(255, 255, 255, 0.7)',
           200: 'rgba(255, 255, 255, 0.9)',

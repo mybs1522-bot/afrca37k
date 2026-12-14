@@ -1,85 +1,194 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
-import { ArrowRight, Star, CheckCircle, CheckCircle2, X, ChevronDown, Sparkles, Eye, Download, Phone, Mail, Lock, Loader2, Timer, Check, Award, Play, Users } from 'lucide-react';
+import {
+  ArrowRight, Check, X, Mail, Lock, Loader2, ShieldCheck, Zap, MessageCircle, Users, Briefcase,
+  Laptop, Play, Star, User, Award, Clock, GraduationCap, Globe, Home, Building2, Ruler, Sparkles, Landmark, TrendingUp,
+} from 'lucide-react';
 const BelowFoldSections = lazy(() => import('../components/BelowFoldSections'));
 import { COURSES } from '../constants';
-import { WhatsAppButton } from '../components/WhatsAppButton';
 import { openSelarCheckout } from '../services/razorpay';
-import { ReviewTicker } from '../components/ReviewTicker';
 import { trackInitiateCheckout, trackLead, trackAddPaymentInfo, trackSubmitApplication, trackPurchase, trackCompleteRegistration } from '../lib/pixel';
 import { useCountry } from '../lib/CountryContext';
 import { CountrySelector } from '../components/CountrySelector';
+import { SocialProofToast } from './LandingHelpers';
 
-import {
-  Logo, SocialProofToast,
-  PROBLEM_POINTS, TRANSFORMATION_STORIES, FEAR_STATS,
-  VALUE_STACK_ITEMS, TESTIMONIALS_LANDING, FAQ_ITEMS_LANDING, INCOME_TIERS,
-  COURSES_LANDING, PAGE_PREVIEWS_ROW1, PAGE_PREVIEWS_ROW2
-} from './LandingHelpers';
+/* ════════════════════════════════════════════════════════════════════
+   Design building blocks (shared with BelowFoldSections)
+   Palette: ivory, sand, ink (espresso), clay (terracotta), gold, forest
+   ════════════════════════════════════════════════════════════════════ */
 
-/* ─── REUSABLE CTA WITH TIMER (Apple-style proportions) ─── */
-const CtaWithTimer = ({ timeLeft, onClick, variant = 'orange' }: { timeLeft: { h: number; m: number; s: number }; onClick: () => void; variant?: 'orange' | 'dark' | 'blue' }) => {
+/** What overseas clients typically pay per design, shown on the page. Edit here if you want a different figure. */
+export const GLOBAL_RATE = '$100–$300';
+
+
+/** Countdown that ticks on its own, so the page does not re-render every second. */
+const calcTimeLeft = () => {
+  const D = (3 * 3600 + 36 * 60 + 20) * 1000, r = D - (Date.now() % D);
+  return { h: Math.floor((r / 3600000) % 24), m: Math.floor((r / 60000) % 60), s: Math.floor((r / 1000) % 60) };
+};
+const two = (v: number) => v.toString().padStart(2, '0');
+export const Countdown: React.FC<{ className?: string }> = ({ className = '' }) => {
+  const [t, setT] = useState(calcTimeLeft);
+  useEffect(() => { const id = window.setInterval(() => setT(calcTimeLeft()), 1000); return () => window.clearInterval(id); }, []);
+  return <span className={`tabular-nums ${className}`}>{two(t.h)}:{two(t.m)}:{two(t.s)}</span>;
+};
+
+/** Thin woven colour band. */
+export const KenteStripe: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <div aria-hidden="true" className={`kente-stripe h-1 w-full ${className}`} />
+);
+
+/** Gold diamond motif used as a divider. */
+export const Motif: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <svg aria-hidden="true" viewBox="0 0 64 12" className={`h-3 w-16 ${className}`} fill="none">
+    <path d="M0 6h22M42 6h22" stroke="currentColor" strokeWidth="1" />
+    <path d="M32 1l5 5-5 5-5-5z" stroke="currentColor" strokeWidth="1.2" />
+    <circle cx="32" cy="6" r="1.3" fill="currentColor" />
+    <path d="M24 6l2-2 2 2-2 2zM36 6l2-2 2 2-2 2z" fill="currentColor" />
+  </svg>
+);
+
+/** Same picture, lighter file for mobile data; falls back to the original JPG. */
+export const LightImage: React.FC<React.ImgHTMLAttributes<HTMLImageElement> & { webp: string }> = ({ webp, ...img }) => (
+  <picture>
+    <source srcSet={webp} type="image/webp" />
+    <img {...img} />
+  </picture>
+);
+
+/** Price per course, rounded nicely, in the visitor's currency. */
+export const perCourse = (price: number, symbol: string) => {
+  const raw = price / Math.max(COURSES.length, 1);
+  const rounded = raw >= 1000 ? Math.round(raw / 50) * 50 : raw >= 100 ? Math.round(raw / 5) * 5 : Math.round(raw);
+  return `${symbol}${rounded.toLocaleString('en-US')}`;
+};
+
+/** Section heading: small eyebrow, serif title, one-line sub. */
+export const SectionTitle: React.FC<{ kicker?: string; title: React.ReactNode; sub?: React.ReactNode; dark?: boolean }> = ({
+  kicker, title, sub, dark,
+}) => (
+  <div className="mx-auto mb-8 max-w-xl text-center">
+    {kicker && (
+      <p className={`mb-1 font-script text-[26px] leading-none ${dark ? 'text-gold-light' : 'text-clay'}`}>{kicker}</p>
+    )}
+    <h2 className={`text-balance font-heading text-[30px] leading-[1.12] sm:text-[40px] ${dark ? 'text-ivory' : 'text-ink'}`}>{title}</h2>
+    {sub && <p className={`text-pretty mt-3 text-[15.5px] leading-relaxed ${dark ? 'text-ivory/65' : 'text-ink/60'}`}>{sub}</p>}
+  </div>
+);
+
+/** Primary buy button. */
+export const BuyButton: React.FC<{ onClick: () => void; label?: string; className?: string }> = ({
+  onClick, label = 'Get all 12 courses', className = '',
+}) => (
+  <button type="button" onClick={onClick} className={`btn-buy group w-full ${className}`}>
+    <span className="flex items-center justify-center gap-2 text-[16.5px] font-semibold tracking-[-0.01em]">
+      {label}
+      <ArrowRight size={18} strokeWidth={2.5} className="shrink-0 transition-transform group-hover:translate-x-0.5" />
+    </span>
+  </button>
+);
+
+/** Small reassurance row shown under buy buttons. */
+export const TrustRow: React.FC<{ dark?: boolean }> = ({ dark }) => (
+  <div className={`flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[12.5px] font-medium ${dark ? 'text-ivory/60' : 'text-ink/55'}`}>
+    <span className="inline-flex items-center gap-1.5"><Zap size={13} className={dark ? 'text-gold-light' : 'text-gold'} /> Instant access</span>
+    <span className="inline-flex items-center gap-1.5"><ShieldCheck size={13} className={dark ? 'text-gold-light' : 'text-forest'} /> 7-day money-back</span>
+    <span className="inline-flex items-center gap-1.5"><MessageCircle size={13} className="text-[#25D366]" /> WhatsApp help</span>
+  </div>
+);
+
+const PLAN_FEATURES = [
+  'All 12 software courses, beginner to pro',
+  '3 paid freelance projects ($300 value)',
+  'Freelancing playbook: find, pitch and price global clients',
+  'Free & student software links + setup help',
+  '10,000+ textures and 2,000+ 3D models',
+  'Certificate of completion',
+  '24/7 support on WhatsApp',
+  'Lifetime access on phone or laptop',
+];
+
+/** Single-plan pricing card (structure adapted from a 21st.dev pricing block). */
+export const PricingCard: React.FC<{ onClick: () => void; dark?: boolean; label?: string }> = ({ onClick, dark, label }) => {
   const { country } = useCountry();
-  const f = (v: number) => v.toString().padStart(2, '0');
-  const bgClass = variant === 'dark'
-    ? 'bg-slate-900'
-    : variant === 'blue'
-      ? 'bg-gradient-to-br from-blue-600 to-indigo-700'
-      : 'bg-gradient-to-br from-orange-500 to-orange-600';
-  const btnClass = variant === 'dark'
-    ? 'bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 shadow-lg shadow-orange-500/25'
-    : variant === 'blue'
-      ? 'bg-white text-blue-700 hover:bg-blue-50 shadow-lg shadow-white/15'
-      : 'bg-slate-900 hover:bg-black shadow-lg shadow-black/25';
-  const textColor = 'text-white';
-  const btnTextColor = variant === 'blue' ? 'text-blue-700' : 'text-white';
-  const timerAccent = variant === 'orange' ? 'text-yellow-200' : variant === 'blue' ? 'text-blue-200' : 'text-orange-400';
-  const timerBg = variant === 'dark' ? 'bg-slate-800 border-slate-700' : variant === 'blue' ? 'bg-white/15 border-white/20' : 'bg-white/20 border-white/30';
-
   return (
-    <div className={`${bgClass} rounded-2xl md:rounded-3xl px-5 py-6 md:p-10 relative overflow-hidden`}>
-      <div className="absolute top-0 right-0 w-60 h-60 bg-white/5 rounded-full blur-[80px] -mr-16 -mt-16 pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-40 h-40 bg-white/5 rounded-full blur-[60px] -ml-10 -mb-10 pointer-events-none" />
-
-      <div className="relative z-10 flex flex-col items-center text-center gap-4 md:gap-5">
-        {/* Timer label */}
-        <div className="flex items-center gap-1.5">
-          <Timer size={14} className={`${timerAccent} animate-pulse`} />
-          <span className={`text-[10px] md:text-xs font-bold uppercase tracking-widest ${timerAccent}`}>Students Week Offer Ends In</span>
+    <div className={`relative mx-auto w-full max-w-md overflow-hidden rounded-[28px] text-left ${dark ? 'bg-ink-soft text-ivory ring-1 ring-gold/30' : 'gold-ring bg-white text-ink'}`}>
+      <div className={`relative px-6 pb-5 pt-6 ${dark ? '' : 'bg-gradient-to-b from-gold-pale/70 to-white'}`}>
+        <div className={`fade-b pointer-events-none absolute inset-0 ${dark ? 'mudcloth-dark opacity-40' : 'mudcloth-light'}`} />
+        <div className="relative">
+          <div className="flex items-center justify-between gap-3">
+            <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-semibold ${dark ? 'border-gold/40 text-gold-light' : 'border-gold/50 bg-white/70 text-ink'}`}>
+              <ShieldCheck size={13} /> One plan. Full access.
+            </span>
+            <span className="rounded-full bg-forest px-2.5 py-1 text-[11.5px] font-bold text-white">Save 66%</span>
+          </div>
+          <p className={`mt-4 text-[13px] font-medium ${dark ? 'text-ivory/60' : 'text-ink/55'}`}>Complete Design Bundle {country.flag}</p>
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-2.5">
+            <span className="whitespace-nowrap font-heading text-[clamp(38px,12vw,52px)] leading-none">{country.formattedPrice}</span>
+            <span className={`whitespace-nowrap text-[16px] line-through ${dark ? 'text-ivory/35' : 'text-ink/35'}`}>{country.formattedOriginalPrice}</span>
+          </div>
+          <p className={`mt-2 text-[13px] ${dark ? 'text-ivory/60' : 'text-ink/55'}`}>
+            One-time payment in {country.currencyCode} · <span className={`whitespace-nowrap font-semibold ${dark ? 'text-gold-light' : 'text-forest'}`}>{perCourse(country.price, country.currencySymbol)} per course</span>
+          </p>
         </div>
+      </div>
 
-        {/* Timer digits - compact on mobile */}
-        <div className="flex items-center gap-1.5 md:gap-2.5">
-          {[{ val: f(timeLeft.h), label: 'HRS' }, { val: f(timeLeft.m), label: 'MIN' }, { val: f(timeLeft.s), label: 'SEC' }].map((unit, i) => (
-            <React.Fragment key={i}>
-              <div className="flex flex-col items-center">
-                <div className={`${timerBg} border rounded-lg md:rounded-xl px-3 py-1.5 md:px-4 md:py-2.5`}>
-                  <span className={`text-xl md:text-3xl font-display font-black tabular-nums ${textColor}`}>{unit.val}</span>
-                </div>
-                <span className={`text-[8px] md:text-[9px] font-bold uppercase tracking-widest mt-1 ${variant === 'dark' ? 'text-slate-500' : 'text-white/50'}`}>{unit.label}</span>
-              </div>
-              {i < 2 && <span className={`text-lg md:text-2xl font-bold ${variant === 'dark' ? 'text-slate-600' : 'text-white/30'} -mt-3`}>:</span>}
-            </React.Fragment>
-          ))}
-        </div>
+      <div className={`mx-6 h-px ${dark ? 'bg-ivory/10' : 'bg-sand'}`} />
 
-        {/* Price - tighter on mobile */}
-        <div className="flex items-baseline gap-2">
-          <span className={`text-sm md:text-lg ${variant === 'dark' ? 'text-slate-500' : 'text-white/50'} line-through font-bold`}>{country.formattedOriginalPrice}</span>
-          <span className={`text-3xl md:text-4xl font-display font-black ${textColor}`}>{country.formattedPrice}</span>
-          <span className={`${variant === 'dark' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-white/20 text-white'} text-[9px] md:text-[10px] font-bold px-1.5 py-0.5 rounded-full`}>66% OFF</span>
-        </div>
+      <ul className="space-y-2.5 px-6 py-5">
+        {PLAN_FEATURES.map((f) => (
+          <li key={f} className="flex items-start gap-2.5 text-[14.5px] leading-snug">
+            <span className={`mt-0.5 flex size-[18px] shrink-0 items-center justify-center rounded-full ${dark ? 'bg-gold/20 text-gold-light' : 'bg-forest-light text-forest'}`}><Check size={12} strokeWidth={3} /></span>
+            <span className={dark ? 'text-ivory/85' : 'text-ink/80'}>{f}</span>
+          </li>
+        ))}
+      </ul>
 
-        {/* Button - full width on mobile, auto on desktop */}
-        <button
-          onClick={onClick}
-          className={`${btnClass} ${btnTextColor} font-bold text-sm md:text-base px-6 md:px-10 py-3.5 md:py-4 rounded-xl md:rounded-2xl flex items-center justify-center gap-2 md:gap-3 group hover:scale-[1.02] active:scale-[0.98] transition-all w-full sm:w-auto`}
-        >
-          <Download size={16} className="shrink-0" />
-          <span>Download All 12 Courses ({country.formattedPrice})</span>
-          <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform shrink-0" />
-        </button>
+      <div className={`border-t px-6 pb-6 pt-5 ${dark ? 'border-ivory/10 bg-black/20' : 'border-sand bg-ivory'}`}>
+        <BuyButton onClick={onClick} label={label} />
+        <p className={`mt-3 text-center text-[12.5px] font-medium ${dark ? 'text-ivory/60' : 'text-ink/55'}`}>
+          Students Week price ends in <Countdown className={`font-semibold ${dark ? 'text-gold-light' : 'text-clay'}`} />
+        </p>
+        <div className="mt-3"><TrustRow dark={dark} /></div>
+      </div>
+    </div>
+  );
+};
 
-        <p className={`text-[10px] md:text-xs font-medium ${variant === 'dark' ? 'text-slate-500' : 'text-white/50'}`}>Lifetime access • All software included • 7-day money-back</p>
+/* ════════════════════════════════════════════════════════════════════
+   Page pieces
+   ════════════════════════════════════════════════════════════════════ */
+
+const VIDEO_BASE = 'https://vz-51ff2d50-cfd.b-cdn.net/1f7b76dd-7d47-4f39-87af-bff5a6b02d08';
+const VIDEO_IFRAME = 'https://iframe.mediadelivery.net/embed/494628/1f7b76dd-7d47-4f39-87af-bff5a6b02d08?autoplay=true&loop=true&muted=true&responsive=true';
+
+/** Hero video as a plain <video>: fills its 16:9 frame in every phone browser (in-app browsers too).
+    Phones get the 480p file (about 4 MB); it only starts downloading after the page has loaded.
+    If the CDN refuses the file, it falls back to the Bunny player. */
+const HeroVideo: React.FC = () => {
+  const [ready, setReady] = useState(false);
+  const [fallback, setFallback] = useState(false);
+  useEffect(() => {
+    const go = () => setReady(true);
+    if (document.readyState === 'complete') { const t = window.setTimeout(go, 200); return () => window.clearTimeout(t); }
+    window.addEventListener('load', go, { once: true });
+    const t = window.setTimeout(go, 3000);
+    return () => { window.removeEventListener('load', go); window.clearTimeout(t); };
+  }, []);
+  const src = typeof window !== 'undefined' && window.innerWidth >= 768 ? `${VIDEO_BASE}/play_720p.mp4` : `${VIDEO_BASE}/play_480p.mp4`;
+  return (
+    <div className="relative overflow-hidden rounded-[20px] border-[3px] border-ink bg-ink shadow-[6px_6px_0_#f15a22]">
+      <div className="relative aspect-video w-full">
+        {fallback ? (
+          <iframe src={VIDEO_IFRAME} title="Avada course preview" className="absolute inset-0 h-full w-full border-0" allow="autoplay;encrypted-media;picture-in-picture;fullscreen;" allowFullScreen />
+        ) : (
+          <video
+            className="absolute inset-0 h-full w-full object-contain"
+            src={ready ? src : undefined}
+            poster={`${VIDEO_BASE}/thumbnail.jpg`}
+            autoPlay muted loop playsInline controls preload="none"
+            onError={() => ready && setFallback(true)}
+          />
+        )}
       </div>
     </div>
   );
@@ -87,21 +196,19 @@ const CtaWithTimer = ({ timeLeft, onClick, variant = 'orange' }: { timeLeft: { h
 
 const LandingPage: React.FC = () => {
   const { country } = useCountry();
-  const [timeLeft, setTimeLeft] = useState(() => { const D = (3 * 3600 + 36 * 60 + 20) * 1000, r = D - (Date.now() % D); return { h: Math.floor((r / 3600000) % 24), m: Math.floor((r / 60000) % 60), s: Math.floor((r / 1000) % 60) }; });
   const [showStickyBar, setShowStickyBar] = useState(false);
-  useEffect(() => { window.scrollTo(0, 0); }, []);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
-  // Payment modal state
+  // Payment sheet state
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [fullNameError, setFullNameError] = useState(false);
   const [emailError, setEmailError] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [paymentError, setPaymentError] = useState('');
   const [paymentSuccess, setPaymentSuccess] = useState<string | null>(null);
-  const [isVideoLoaded, setIsVideoLoaded] = useState(false);
+
+  useEffect(() => { window.scrollTo(0, 0); }, []);
 
   useEffect(() => {
     if (paymentSuccess) {
@@ -111,21 +218,19 @@ const LandingPage: React.FC = () => {
   }, [paymentSuccess, country]);
 
   useEffect(() => {
-    // Non-blocking automatic video autoplay after initial DOM paint (1.2s)
-    const timer = setTimeout(() => {
-      setIsVideoLoaded(true);
-    }, 1200);
-    return () => clearTimeout(timer);
+    const h = () => setShowStickyBar(window.scrollY > 760);
+    window.addEventListener('scroll', h, { passive: true });
+    return () => window.removeEventListener('scroll', h);
   }, []);
 
   useEffect(() => {
-    const calc = () => { const D = (3 * 3600 + 36 * 60 + 20) * 1000, now = Date.now(), r = D - (now % D); setTimeLeft({ h: Math.floor((r / 3600000) % 24), m: Math.floor((r / 60000) % 60), s: Math.floor((r / 1000) % 60) }); };
-    const t = setInterval(calc, 1000); calc(); return () => clearInterval(t);
-  }, []);
-  useEffect(() => { const h = () => setShowStickyBar(window.scrollY > 600); window.addEventListener('scroll', h, { passive: true }); return () => window.removeEventListener('scroll', h); }, []);
+    if (!showPaymentModal) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, [showPaymentModal]);
 
-  const formatTime = (val: number) => val.toString().padStart(2, '0');
-  const validateEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+  const validateEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
   const openPaymentModal = () => {
     setShowPaymentModal(true);
     trackInitiateCheckout({ value: country.price, currency: country.currencyCode });
@@ -137,418 +242,436 @@ const LandingPage: React.FC = () => {
     if (!email || !validateEmail(email)) { setEmailError(true); hasError = true; } else { setEmailError(false); }
     if (hasError) return;
 
-    const userData = { email, name: fullName.trim() };
+    const cleanEmail = email.trim();
+    const userData = { email: cleanEmail, name: fullName.trim() };
     trackLead({ content_name: 'Landing Page Form Submission', value: country.price, currency: country.currencyCode }, userData);
-    trackSubmitApplication({ name: fullName.trim(), email, value: country.price, currency: country.currencyCode }, userData);
+    trackSubmitApplication({ name: fullName.trim(), email: cleanEmail, value: country.price, currency: country.currencyCode }, userData);
     trackAddPaymentInfo({ content_name: 'Selar Quick Checkout', value: country.price, currency: country.currencyCode }, userData);
 
-    openSelarCheckout({
-      email,
-      name: fullName.trim(),
-      currency: country.currencyCode,
-      baseUrl: country.selarCheckoutBase
-    });
+    setIsLoading(true);
+    openSelarCheckout({ email: cleanEmail, name: fullName.trim(), currency: country.currencyCode, baseUrl: country.selarCheckoutBase });
+    setIsLoading(false);
     setShowPaymentModal(false);
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900 font-sans overflow-x-hidden selection:bg-blue-100 grid-bg">
+    <div className="min-h-screen overflow-x-clip bg-ivory font-sans text-ink antialiased selection:bg-gold-light/60">
 
-      {/* ═══ TOP BAR WITH LOGO & COUNTRY SELECTOR ═══ */}
-      <header className="max-w-5xl mx-auto px-4 sm:px-6 pt-3 pb-2 flex items-center justify-between">
-        <Logo />
-        <div className="flex items-center gap-2">
-          <CountrySelector variant="pill" />
+      {/* ═══ OFFER BAR ═══ */}
+      <div className="bg-ink text-ivory">
+        <div className="mx-auto flex max-w-5xl items-center justify-center gap-2 px-3 py-2 text-[12.5px] font-medium">
+          <span className="text-gold-light">Earn in dollars · 66% off</span>
+          <span className="text-ivory/30">|</span>
+          <span>Ends in <Countdown className="font-semibold text-gold-light" /></span>
         </div>
+      </div>
+
+      {/* ═══ HEADER ═══ */}
+      <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-3.5">
+        <a href="/" className="flex items-baseline gap-1.5" aria-label="Avada Design home">
+          <span className="font-heading text-[22px] text-ink">Avada</span>
+          <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-clay">Design</span>
+        </a>
+        <CountrySelector variant="pill" />
       </header>
 
-      <main className="bg-slate-50 min-h-screen py-2 sm:py-6 font-sans text-slate-900">
-        
-        {/* ═══ 1. HERO SECTION ═══ */}
-        <section className="max-w-5xl mx-auto px-4 sm:px-6 mb-8 text-center">
-          
-          {/* Top Offer Badge */}
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 bg-yellow-400 border border-yellow-500 text-slate-950 text-[11px] sm:text-xs font-black uppercase tracking-wider mb-4 rounded-full shadow-sm">
-            <span>Start charging {country.earningRange || `${country.currencySymbol}50,000–${country.currencySymbol}200,000`} for designing and rendering.</span>
+      <main>
+        {/* ═══ 1. HERO ═══ */}
+        <section className="relative">
+          <div className="mudcloth-light fade-b pointer-events-none absolute inset-x-0 top-0 h-72" />
+          <div className="relative mx-auto max-w-3xl px-5 pb-14 pt-4 text-center">
+            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-gold/40 bg-white/80 py-1 pl-1.5 pr-3 text-[12.5px] font-medium text-ink/75 backdrop-blur">
+              <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] font-semibold text-gold-light">{country.flag} {country.name}</span>
+              12 courses · 1 price · certificate
+            </p>
+
+            <p className="font-script text-[30px] leading-none text-clay">Learn to</p>
+            <h1 className="text-balance font-heading text-[36px] uppercase leading-[0.98] text-ink sm:text-6xl">
+              Design homes, offices &amp; villas <span className="mt-1 block text-[30px] leading-none text-clay sm:text-5xl">for clients worldwide</span>
+            </h1>
+            <p className="text-pretty mx-auto mt-4 max-w-lg text-[17px] font-semibold leading-snug text-ink">
+              Clients in the US, UK and Europe pay in dollars, pounds and euros. Learn the skills in 15 days and start earning from them, right from {country.name}.
+            </p>
+
+            <div className="mt-6"><HeroVideo /></div>
+            <p className="mt-4 inline-flex items-center gap-2 text-[13px] font-semibold text-ink/70">
+              <span className="flex">{[0, 1, 2, 3, 4].map((i) => <Star key={i} size={13} className="fill-gold text-gold" />)}</span>
+              4.9 from 50,000+ students
+            </p>
+
+            {/* what you walk away with */}
+            <ul className="mx-auto mt-5 grid max-w-md gap-2 text-left">
+              {[
+                { Icon: Globe, t: <>Earn <strong className="font-extrabold text-ink">{GLOBAL_RATE}</strong> per design from overseas clients</> },
+                { Icon: Home, t: <>Or charge <strong className="whitespace-nowrap font-extrabold text-ink">{country.earningRange}</strong> locally</> },
+                { Icon: Briefcase, t: <><strong className="font-extrabold text-ink">3 paid projects</strong> included, so you earn while you learn</> },
+              ].map(({ Icon, t }, i) => (
+                <li key={i} className="flex items-center gap-3 rounded-xl border-2 border-ink bg-white px-3 py-2.5 text-[14.5px] leading-snug text-ink/75 shadow-[3px_3px_0_#17110d]">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-clay text-white"><Icon size={17} /></span>
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mx-auto mt-7 max-w-sm">
+              <BuyButton onClick={openPaymentModal} label={`Start earning for ${country.formattedPrice}`} />
+              <p className="mt-3 text-[13px] text-ink/55">
+                <span className="line-through">{country.formattedOriginalPrice}</span> · One-time payment · Ends in <Countdown className="font-semibold text-clay" />
+              </p>
+            </div>
+
+
+            {/* proof strip */}
+            <dl className="mx-auto mt-8 grid max-w-lg grid-cols-3 divide-x divide-sand rounded-2xl border border-sand bg-white/70">
+              {[
+                { Icon: GraduationCap, v: '12', l: 'pro courses' },
+                { Icon: Clock, v: '15 days', l: 'to client-ready' },
+                { Icon: Briefcase, v: '3', l: 'paid projects' },
+              ].map(({ Icon, v, l }) => (
+                <div key={l} className="flex flex-col items-center px-2 py-3.5">
+                  <Icon size={17} className="mb-1.5 text-gold" />
+                  <dt className="sr-only">{l}</dt>
+                  <dd className="font-heading text-[21px] leading-none text-ink">{v}</dd>
+                  <dd className="mt-1 text-[11.5px] font-medium text-ink/55">{l}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
+        </section>
 
-          {/* Headline */}
-          <h1 className="text-2xl sm:text-4xl md:text-5xl font-display font-black tracking-tight leading-tight text-slate-950 mb-3 max-w-4xl mx-auto">
-            Learn Interior & Exterior Designing in 15 days.{' '}
-            <span className="bg-yellow-300 text-slate-950 px-2 py-0.5 rounded-md border border-yellow-400 inline-block">
-              Start Earning Fast
-            </span>{' '}
-            with 3 Paid Freelance Projects.
-          </h1>
-
-          {/* Subtitle */}
-          <p className="text-sm sm:text-base md:text-lg text-slate-600 font-medium max-w-2xl mx-auto mb-6 leading-relaxed">
-            No university degree needed. No expensive software to buy. Everything you need is included.
+        {/* ═══ 4. ALL 12 COURSES ═══ */}
+        <section className="overflow-hidden border-y border-sand bg-white py-14">
+          <div className="px-5">
+            <SectionTitle kicker="The full toolkit" title="12 courses. Every tool the industry uses." sub="From drawing plans to photo-real renders and AI, in the order you need them." />
+          </div>
+          <div className="edge-fade flex flex-col gap-3">
+            {[COURSES.slice(0, 6), COURSES.slice(6, 12)].map((row, r) => (
+              <div key={r} className={`${r ? 'animate-scroll-right' : 'animate-scroll-left'} gap-3 hover:pause`}>
+                {[...row, ...row].map((course, i) => (
+                  <div key={`${r}-${course.id}-${i}`} className="flex w-[210px] shrink-0 items-center gap-3 rounded-2xl border border-sand bg-ivory p-2 pr-3">
+                    <img src={course.imageUrl} alt="" loading="lazy" decoding="async" className="size-14 shrink-0 rounded-xl bg-sand object-cover" />
+                    <div className="min-w-0 text-left">
+                      <p className="truncate text-[14px] font-semibold text-ink">{course.title}</p>
+                      <p className="truncate text-[12px] text-ink/50">{course.software}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+          <p className="mt-6 flex items-center justify-center gap-2 text-[13px] font-medium text-ink/60">
+            <Award size={16} className="text-gold" /> Certificate included with every course
           </p>
+        </section>
 
-          {/* HERO VIDEO PLAYER */}
-          <div className="w-full max-w-3xl mx-auto rounded-2xl overflow-hidden shadow-2xl border-2 border-slate-900 relative bg-slate-950 mb-8">
-            <div style={{ position: 'relative', paddingTop: '56.25%' }}>
-              <iframe 
-                src="https://iframe.mediadelivery.net/embed/494628/1f7b76dd-7d47-4f39-87af-bff5a6b02d08?autoplay=true&loop=true&muted=true&responsive=true" 
-                loading="eager"
-                fetchPriority="high"
-                style={{ border: 0, position: 'absolute', top: 0, height: '100%', width: '100%' }} 
-                allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture;fullscreen;" 
-                allowFullScreen={true}
-              ></iframe>
-              
-              {/* Overlay Banner Over Video */}
-              <div className="absolute top-2 sm:top-3 left-1/2 -translate-x-1/2 z-20 w-auto max-w-[96%] text-center pointer-events-none">
-                <h2 className="inline-block bg-yellow-400/95 backdrop-blur-sm border border-slate-900 text-slate-950 text-[9px] sm:text-xs font-semibold px-3 py-1 rounded-xl shadow-sm tracking-tight whitespace-nowrap overflow-hidden text-ellipsis">
-                  🏡 Learn To Design Complete Homes, Offices and Villas
-                </h2>
+        {/* ═══ 2. MONEY: LOCAL VS GLOBAL (light, simple) ═══ */}
+        <section className="bg-sand/60 px-5 py-14">
+          <div className="mx-auto max-w-xl">
+            <SectionTitle kicker="Same skill, bigger pay" title={<>Design once. <span className="text-clay">Get paid in dollars.</span></>} sub="The same design pays more when the client is abroad." />
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-2xl border-2 border-ink bg-white p-4 shadow-[3px_3px_0_#17110d]">
+                <p className="flex items-center gap-1.5 text-[13px] font-bold text-ink/70"><Home size={15} /> Local client</p>
+                <p className="mt-2 font-heading text-[clamp(16px,5vw,21px)] leading-tight text-ink">
+                  {country.earningRange.split('–').map((v, i, a) => <span key={i} className="whitespace-nowrap">{v}{i < a.length - 1 ? '–' : ''}<wbr /></span>)}
+                </p>
+                <p className="mt-1 text-[13px] text-ink/60">per design</p>
               </div>
-            </div>
-          </div>
-
-          {/* Quick CTA Button */}
-          <div className="flex flex-col items-center gap-2">
-            {/* Dark Countdown Pill */}
-            <div className="inline-flex items-center gap-3 bg-slate-950 border border-slate-800 text-white px-5 py-2 rounded-full shadow-md mb-1">
-              <span className="text-[11px] sm:text-xs font-mono text-zinc-400 font-bold uppercase tracking-wider">OFFER ENDS IN</span>
-              <div className="flex items-center gap-1 font-mono text-yellow-400 font-bold text-xs sm:text-sm">
-                <span>{timeLeft.h.toString().padStart(2, '0')}h</span>
-                <span>:</span>
-                <span>{timeLeft.m.toString().padStart(2, '0')}m</span>
-                <span>:</span>
-                <span>{timeLeft.s.toString().padStart(2, '0')}s</span>
+              <div className="relative rounded-2xl border-2 border-ink bg-clay p-4 text-white shadow-[3px_3px_0_#17110d]">
+                <span className="absolute -top-3 right-3 rounded-full border-2 border-ink bg-white px-2 py-0.5 text-[11px] font-black uppercase text-ink">Better pay</span>
+                <p className="flex items-center gap-1.5 text-[13px] font-bold"><Globe size={15} /> Global client</p>
+                <p className="mt-2 whitespace-nowrap font-heading text-[clamp(20px,6.5vw,28px)] leading-none">{GLOBAL_RATE}</p>
+                <p className="mt-1 text-[13px] text-white/90">per design</p>
               </div>
             </div>
 
-            {/* Pricing */}
-            <div className="flex items-center gap-3">
-              <span className="text-slate-400 line-through text-base sm:text-lg font-bold">{country.formattedOriginalPrice}</span>
-              <span className="text-2xl sm:text-3xl font-black text-emerald-600">{country.formattedPrice}</span>
-              <span className="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-emerald-200">66% OFF</span>
+            <div className="mt-4 rounded-2xl bg-white p-4 text-center ring-1 ring-ink/10">
+              <p className="text-[15px] text-ink/70">Course price: <strong className="whitespace-nowrap font-heading text-ink">{country.formattedPrice}</strong> one time</p>
+              <p className="mt-1 text-[16px] font-bold text-ink">One overseas job can pay it back.</p>
             </div>
-            <button onClick={openPaymentModal} className="w-full sm:w-auto px-8 md:px-12 py-4 md:py-5 bg-gradient-to-r from-red-600 via-orange-600 to-red-600 text-white rounded-2xl font-black text-base md:text-lg border-2 border-slate-900 shadow-[4px_4px_0px_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] active:translate-x-[0px] active:translate-y-[0px] active:shadow-none transition-all inline-flex items-center justify-center gap-3">
-              <Download size={20} className="shrink-0" />
-              <span>Get All Courses ({country.formattedPrice})</span>
-              <ArrowRight size={20} />
-            </button>
-            <p className="text-xs text-slate-500 font-bold">✨ Instant Download • 24/7 Support • 7-Day Guarantee</p>
 
-            {/* Green Banner Bar */}
-            <div className="w-full max-w-3xl mx-auto mt-3 bg-gradient-to-r from-emerald-600 via-emerald-500 to-emerald-600 text-white py-3 px-4 rounded-2xl text-center shadow-md border border-emerald-400/30">
-              <span className="text-xs sm:text-sm md:text-base font-extrabold tracking-tight">{country.bannerText}</span>
-            </div>
-          </div>
-        </section>
-
-        {/* ═══ BANNER IMAGES ═══ */}
-        <section className="max-w-5xl mx-auto px-4 sm:px-6 my-8 space-y-6">
-          <div className="rounded-2xl overflow-hidden cursor-pointer hover:shadow-lg transition-shadow" onClick={openPaymentModal}>
-            <img src="/banner-hero.jpg" alt="Learn to Design Homes, Offices & Villas — Build Skills, Design Spaces, Start Earning From First Month" className="w-full h-auto block" loading="eager" fetchPriority="high" />
-          </div>
-          <div className="rounded-2xl overflow-hidden cursor-pointer hover:shadow-lg transition-shadow" onClick={openPaymentModal}>
-            <img src="/banner-global-clients.jpg" alt="Best Part? Design for Clients From US, UK, Europe — We Teach You How To Get Those Clients and Make Good Income" className="w-full h-auto block" loading="lazy" decoding="async" />
-          </div>
-        </section>
-
-        {/* ═══ 3. ALL 12 TOOLS SHOWCASE (Carousel Grid) ═══ */}
-        <section className="max-w-5xl mx-auto px-4 sm:px-6 my-10 overflow-hidden text-center">
-          <div className="mb-6">
-            <div className="inline-flex items-center justify-center gap-2 px-3.5 py-1 bg-amber-100 border border-amber-300 rounded-full text-slate-900 font-black text-xs mb-2">
-              🎓 Includes Official Certificate Equivalent to Diploma
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-display font-black text-slate-950">
-              All 12 Software Used in this Industry
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 font-medium">Learn What You Need and Share With Your Friends ❤️</p>
-          </div>
-
-          <div className="flex flex-col gap-3 relative w-full overflow-hidden pb-4">
-            <div className="flex gap-3 animate-scroll-right hover:pause w-max">
-              {[...COURSES.slice(0, 6), ...COURSES.slice(0, 6)].map((course, i) => (
-                <div key={`full-row1-${course.id}-${i}`} className="w-[110px] sm:w-[125px] md:w-[135px] shrink-0 bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden group">
-                  <div className="relative aspect-square overflow-hidden bg-slate-100">
-                    <img src={course.imageUrl} alt={course.title} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                    <div className="absolute top-1 left-1 w-5 h-5 bg-white/95 rounded-full flex items-center justify-center font-bold text-gray-900 text-[9px] border border-gray-200">{(i % 6) + 1}</div>
-                    <div className="absolute top-1 right-1 bg-white/95 text-gray-900 text-[7px] font-bold uppercase tracking-wider px-1 py-0.5 rounded-full border border-gray-200">{course.software}</div>
-                  </div>
-                  <div className="p-2 text-left">
-                    <h3 className="font-display font-bold text-gray-900 text-xs mb-0.5 line-clamp-1 leading-tight">{course.title}</h3>
-                    <div className="bg-emerald-50 text-emerald-600 text-[8px] font-bold px-1 py-0.5 rounded text-center border border-emerald-100">✓ Included</div>
-                  </div>
-                </div>
+            <ul className="mt-6 space-y-3">
+              {[
+                'Clients abroad pay more for the same work',
+                'We show you where to find them and how to pitch',
+                '3 paid projects to build your portfolio first',
+              ].map((t) => (
+                <li key={t} className="flex items-start gap-3 text-[16px] font-semibold leading-snug text-ink">
+                  <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-forest text-white"><Check size={15} strokeWidth={3} /></span>
+                  {t}
+                </li>
               ))}
-            </div>
+            </ul>
+          </div>
+        </section>
 
-            <div className="flex gap-3 animate-scroll-right hover:pause w-max" style={{ animationDelay: '-22.5s' }}>
-              {[...COURSES.slice(6, 12), ...COURSES.slice(6, 12)].map((course, i) => (
-                <div key={`full-row2-${course.id}-${i}`} className="w-[110px] sm:w-[125px] md:w-[135px] shrink-0 bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden group">
-                  <div className="relative aspect-square overflow-hidden bg-slate-100">
-                    <img src={course.imageUrl} alt={course.title} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                    <div className="absolute top-1 left-1 w-5 h-5 bg-white/95 rounded-full flex items-center justify-center font-bold text-gray-900 text-[9px] border border-gray-200">{(i % 6) + 7}</div>
-                    <div className="absolute top-1 right-1 bg-white/95 text-gray-900 text-[7px] font-bold uppercase tracking-wider px-1 py-0.5 rounded-full border border-gray-200">{course.software}</div>
+        {/* ═══ 3. BANNERS (original images, swipeable) ═══ */}
+        <section className="py-14">
+          <div className="px-5"><SectionTitle kicker="What you'll build" title={<>Designs clients <em className="not-italic text-clay">pay for</em></>} sub="Homes, offices and villas that win local and overseas clients." /></div>
+          <div className="mx-auto flex max-w-3xl flex-col gap-4 px-5">
+            {[
+              { webp: '/web/banner-hero.webp', src: '/banner-hero.jpg', alt: 'Learn to design homes, offices and villas. Build skills, design spaces, start earning.' },
+              { webp: '/web/banner-global-clients.webp', src: '/banner-global-clients.jpg', alt: 'Design for clients from the US, UK and Europe. We teach you how to get those clients.' },
+            ].map((b, i) => (
+              <button key={b.src} type="button" onClick={openPaymentModal} aria-label="Get all courses" className="block w-full overflow-hidden rounded-[18px] border-2 border-ink shadow-[4px_4px_0_#17110d]">
+                <LightImage webp={b.webp} src={b.src} width={800} height={450} alt={b.alt} className="block h-auto w-full" loading={i ? 'lazy' : 'eager'} decoding="async" />
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* ═══ 3b. JOBS YOU CAN DO ═══ */}
+        <section className="mx-auto max-w-5xl px-5 pb-16">
+          <SectionTitle kicker="Your new income streams" title={<>6 ways to get paid <em className="not-italic text-clay">with these skills</em></>} sub="Pick one, or do them all. Each one has clients at home and abroad." />
+          <div className="grid gap-3 sm:grid-cols-2">
+            {[
+              { Icon: Sparkles, t: '3D render artist', who: 'Architects, builders and homeowners', d: 'Turn plans into photo-real images and walkthroughs they use to sell and approve projects.', global: true },
+              { Icon: Home, t: 'Interior designer', who: 'Homeowners and Airbnb hosts', d: 'Design living rooms, bedrooms and kitchens, then show the finished space before anything is bought.', global: true },
+              { Icon: Landmark, t: 'Real-estate marketing renders', who: 'Property developers and agents', d: 'Sell off-plan houses and estates with renders that make buyers commit early.', global: true },
+              { Icon: Ruler, t: 'Architectural drafter', who: 'Architecture and construction firms', d: 'Draw clean AutoCAD and Revit plans that firms need every single week.', global: false },
+              { Icon: Building2, t: 'Remote visualiser for studios', who: 'Design studios in the US, UK and Europe', d: 'Join overseas teams remotely and get paid monthly in foreign currency.', global: true },
+              { Icon: TrendingUp, t: 'AI concept designer', who: 'Clients who want ideas fast', d: 'Use AI to produce dozens of design concepts in minutes, then polish the winner.', global: true },
+            ].map(({ Icon, t, who, d, global }) => (
+              <div key={t} className="flex gap-3.5 rounded-2xl border-2 border-ink bg-white p-4 text-left shadow-[4px_4px_0_#17110d]">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-clay text-white"><Icon size={21} /></span>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <h3 className="font-heading text-[18px] leading-tight text-ink">{t}</h3>
+                    {global && <span className="rounded-full bg-forest-light px-2 py-0.5 text-[10.5px] font-bold text-forest">🌍 Global clients</span>}
                   </div>
-                  <div className="p-2 text-left">
-                    <h3 className="font-display font-bold text-gray-900 text-xs mb-0.5 line-clamp-1 leading-tight">{course.title}</h3>
-                    <div className="bg-emerald-50 text-emerald-600 text-[8px] font-bold px-1 py-0.5 rounded text-center border border-emerald-100">✓ Included</div>
-                  </div>
+                  <p className="mt-1 text-[12.5px] font-semibold text-clay">{who}</p>
+                  <p className="text-pretty mt-1 text-[14px] leading-relaxed text-ink/65">{d}</p>
                 </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ═══ 3c. ROAD TO YOUR FIRST DOLLAR ═══ */}
+        <section className="relative overflow-hidden bg-clay px-5 py-16 text-white">
+          <div className="mudcloth-dark pointer-events-none absolute inset-0 opacity-25 mix-blend-multiply" />
+          <div className="relative mx-auto max-w-xl">
+            <div className="mx-auto mb-8 max-w-xl text-center">
+              <p className="mb-1 font-script text-[26px] leading-none text-ink">Your roadmap</p>
+              <h2 className="text-balance font-heading text-[30px] leading-[1.08] sm:text-[40px]">From beginner to your first dollar</h2>
+            </div>
+            <ol className="space-y-3">
+              {[
+                { when: 'Days 1–15', t: 'Learn the tools', d: 'AutoCAD, SketchUp, V-Ray, Lumion, D5 and AI, step by step. No experience needed.' },
+                { when: 'Days 15–30', t: 'Build a portfolio that sells', d: 'Finish your 3 paid projects. Now you have real work, real money and proof.' },
+                { when: 'Month 2', t: 'Land local clients', d: `Charge ${country.earningRange} per design in ${country.topCities}.` },
+                { when: 'Month 3+', t: 'Go global', d: `Pitch clients in the US, UK and Europe at ${GLOBAL_RATE} per design, from your phone and laptop.` },
+              ].map((s2, i) => (
+                <li key={s2.when} className="flex gap-3.5 rounded-2xl bg-ink p-4 text-left shadow-[4px_4px_0_rgba(23,17,13,0.35)]">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-clay font-heading text-[16px] text-white">{i + 1}</span>
+                  <div>
+                    <p className="text-[11.5px] font-bold uppercase tracking-[0.14em] text-gold-light">{s2.when}</p>
+                    <p className="mt-0.5 font-heading text-[18px] text-ivory">{s2.t}</p>
+                    <p className="text-pretty mt-1 text-[14px] leading-relaxed text-ivory/65">{s2.d}</p>
+                  </div>
+                </li>
               ))}
+            </ol>
+            <div className="mx-auto mt-8 max-w-sm">
+              <button type="button" onClick={openPaymentModal} className="group flex w-full items-center justify-center gap-2 rounded-[14px] border-2 border-ink bg-white px-5 py-4 text-[16.5px] font-extrabold text-ink shadow-[0_4px_0_#17110d] active:translate-y-[3px] active:shadow-[0_1px_0_#17110d]">
+                Start my roadmap today <ArrowRight size={18} strokeWidth={2.75} className="transition-transform group-hover:translate-x-0.5" />
+              </button>
+              <p className="mt-2.5 text-center text-[13px] font-semibold text-white/85">{country.formattedPrice} once · Ends in <Countdown /></p>
             </div>
           </div>
         </section>
 
-        {/* ═══ 3. THE 3 CORE GAME-CHANGERS ═══ */}
-        <section className="max-w-5xl mx-auto px-4 sm:px-6 my-12">
-          <div className="text-center mb-8">
-            <h2 className="text-2xl sm:text-3xl font-display font-black text-slate-950">
-              Why 50,000+ Students Choose Avada
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 font-medium">The 3 game-changing pillars built into your enrollment.</p>
-            <div className="flex flex-col sm:flex-row justify-center items-center gap-4 mt-5">
-              <img src="/student1.jpg" alt="Nigerian Students 1" loading="lazy" className="rounded-2xl shadow-md w-full sm:w-1/2 object-cover border border-slate-200" />
-              <img src="/student2.jpg" alt="Nigerian Students 2" loading="lazy" className="rounded-2xl shadow-md w-full sm:w-1/2 object-cover border border-slate-200" />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            
-            {/* Card 1: Freelance Projects */}
-            <div className="bg-white border-2 border-emerald-500 rounded-3xl p-6 shadow-sm text-left relative overflow-hidden group hover:shadow-md transition-all">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-100 border border-emerald-300 flex items-center justify-center text-2xl mb-4">
-                💰
+        {/* ═══ 5. WHY AVADA (bento, layout adapted from 21st.dev bento grids) ═══ */}
+        <section className="mx-auto max-w-5xl px-5 py-16">
+          <SectionTitle kicker="More than videos" title={<>Why 50,000+ students <em className="not-italic text-clay">choose Avada</em></>} />
+          <div className="grid gap-3 md:grid-cols-3">
+            <div className="overflow-hidden rounded-[24px] bg-ink text-ivory md:col-span-2">
+              <LightImage webp="/web/student1.webp" src="/student1.jpg" width={800} height={450} alt="Messages from Avada students" loading="lazy" decoding="async" className="block h-auto w-full" />
+              <div className="p-5">
+                <Briefcase size={20} className="text-gold-light" />
+                <h3 className="mt-3 font-heading text-[22px] leading-snug">3 paid freelance projects</h3>
+                <p className="text-pretty mt-1.5 text-[14.5px] leading-relaxed text-ivory/65">Real client work worth $300 when you finish. You earn, build confidence and fill your portfolio at the same time.</p>
               </div>
-              <h3 className="font-display font-black text-slate-950 text-lg mb-2">
-                3 Paid Freelance Projects Included ($300 Value)
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
-                We don't just teach theory. Every student receives <strong>3 real paid freelance design projects</strong> upon completion so you start earning income and building real client confidence immediately.
-              </p>
             </div>
-
-            {/* Card 2: Community Connections */}
-            <div className="bg-white border-2 border-blue-500 rounded-3xl p-6 shadow-sm text-left relative overflow-hidden group hover:shadow-md transition-all">
-              <div className="w-12 h-12 rounded-2xl bg-blue-100 border border-blue-300 flex items-center justify-center text-2xl mb-4">
-                🤝
+            <div className="rounded-[24px] border border-sand bg-white p-5">
+              <span className="flex size-10 items-center justify-center rounded-xl bg-gold-pale text-gold"><Laptop size={20} /></span>
+              <h3 className="mt-4 font-heading text-[21px] leading-snug">Free software + setup help</h3>
+              <p className="text-pretty mt-1.5 text-[14.5px] leading-relaxed text-ink/60">No need to pay for expensive licences. We share the free and student versions and help you install them.</p>
+            </div>
+            <div className="rounded-[24px] border border-sand bg-white p-5">
+              <span className="flex size-10 items-center justify-center rounded-xl bg-forest-light text-forest"><Users size={20} /></span>
+              <h3 className="mt-4 font-heading text-[21px] leading-snug">A community near you</h3>
+              <p className="text-pretty mt-1.5 text-[14.5px] leading-relaxed text-ink/60">Meet architects, interior designers and studio owners in {country.topCities}. Share work and get referrals.</p>
+            </div>
+            <div className="overflow-hidden rounded-[24px] border border-sand bg-white md:col-span-2">
+              <LightImage webp="/web/student2.webp" src="/student2.jpg" width={800} height={168} alt="Avada students in a live class" loading="lazy" decoding="async" className="block h-auto w-full" />
+              <div className="flex items-center gap-3 p-5">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-clay-light text-clay"><MessageCircle size={20} /></span>
+                <p className="text-[14.5px] leading-relaxed text-ink/70"><strong className="font-semibold text-ink">Never learn alone.</strong> Live classes and 24/7 WhatsApp help whenever you get stuck.</p>
               </div>
-              <h3 className="font-display font-black text-slate-950 text-lg mb-2">
-                Active Community & Connections
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
-                Connect with top architects, interior designers, and studio owners in {country.topCities || 'Lagos, Abuja, and Port Harcourt'}. Share work, get client referrals, and never feel alone.
-              </p>
             </div>
-
-            {/* Card 3: Free Software Links */}
-            <div className="bg-white border-2 border-amber-500 rounded-3xl p-6 shadow-sm text-left relative overflow-hidden group hover:shadow-md transition-all">
-              <div className="w-12 h-12 rounded-2xl bg-amber-100 border border-amber-300 flex items-center justify-center text-2xl mb-4">
-                💻
-              </div>
-              <h3 className="font-display font-black text-slate-950 text-lg mb-2">
-                Free Software Links & 24/7 Setup Help
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
-                Don't spend millions buying software. We provide direct download links for student/free software versions (AutoCAD, SketchUp, V-Ray, Lumion & AI) + 24/7 team installation support.
-              </p>
-            </div>
-
           </div>
         </section>
 
-        {/* ═══ LAZY LOADED OFFSCREEN SECTIONS (CODE SPLIT) ═══ */}
-        <Suspense fallback={<div className="py-12 text-center text-slate-400 text-xs font-bold">Loading content...</div>}>
-          <BelowFoldSections
-            openFaqIndex={openFaqIndex}
-            setOpenFaqIndex={setOpenFaqIndex}
-            openPaymentModal={openPaymentModal}
-            formatTime={(v: number) => v.toString().padStart(2, '0')}
-            timeLeft={timeLeft}
-          />
+        {/* ═══ 6. HOW IT WORKS + PRICING ═══ */}
+        <section className="relative overflow-hidden bg-sand/50 px-5 py-16">
+          <div className="mudcloth-light pointer-events-none absolute inset-0 opacity-60" />
+          <div className="relative mx-auto max-w-md">
+            <SectionTitle kicker="Start in 2 minutes" title={<>Your first step <em className="not-italic text-clay">takes 2 minutes</em></>} />
+            <ol className="relative mb-12 space-y-6">
+              <span aria-hidden="true" className="absolute bottom-3 left-[15px] top-3 w-px bg-gold/50" />
+              {[
+                { t: `Pay once in ${country.currencyCode}`, d: 'Enter your name and email, then pay on the secure Selar checkout page.' },
+                { t: 'Get your access link instantly', d: 'Every course, texture and model opens right away. Save the link.' },
+                { t: 'Learn, then get paid', d: 'Follow the lessons, finish your 3 paid projects, then go after local and global clients.' },
+              ].map((s, i) => (
+                <li key={s.t} className="relative flex gap-4">
+                  <span className="relative z-10 flex size-[30px] shrink-0 items-center justify-center rounded-full bg-ink font-heading text-[15px] text-gold-light ring-4 ring-[#f4ede2]">{i + 1}</span>
+                  <div className="pt-0.5 text-left">
+                    <p className="font-semibold text-ink">{s.t}</p>
+                    <p className="text-pretty mt-0.5 text-[14.5px] leading-relaxed text-ink/60">{s.d}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <PricingCard onClick={openPaymentModal} label="Yes, I want to start earning" />
+          </div>
+        </section>
+
+        {/* ═══ BELOW THE FOLD (loaded separately) ═══ */}
+        <Suspense fallback={<div className="py-16" />}>
+          <BelowFoldSections openFaqIndex={openFaqIndex} setOpenFaqIndex={setOpenFaqIndex} openPaymentModal={openPaymentModal} />
         </Suspense>
-
       </main>
 
-      <footer className="bg-slate-900 py-12 px-6 text-center border-t border-slate-800 text-white/70">
-        <p className="text-xs uppercase tracking-[0.2em] mb-4">Avada Design & Architecture • 2026</p>
-        <div className="flex justify-center gap-6 text-[10px] font-bold uppercase tracking-widest text-slate-400"><span>Privacy</span><span>Terms</span><span>Support</span></div>
+      <footer className="relative overflow-hidden bg-ink px-6 pb-28 pt-12 text-center text-ivory/55">
+        <Motif className="mx-auto mb-5 text-gold/70" />
+        <p className="font-heading text-[22px] text-ivory">Avada <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.28em] text-gold-light">Design</span></p>
+        <p className="mt-2 text-[12.5px]">Design education for Africa and the world · © 2026</p>
       </footer>
 
-      {/* ═══ STICKY BOTTOM BAR ═══ */}
-      <div className={`fixed bottom-0 left-0 right-0 z-[70] bg-white/95 backdrop-blur-xl border-t border-slate-200 p-2 shadow-[0_-4px_30px_rgba(15,23,42,0.08)] transition-transform duration-300 ${showStickyBar ? 'translate-y-0' : 'translate-y-full'}`}>
-        <div className="max-w-7xl mx-auto">
-          <button onClick={openPaymentModal} className="w-full relative group overflow-hidden text-white rounded-xl hover:scale-[1.02] active:scale-[0.98] transition-all py-2.5 flex items-center px-4" style={{ background: 'linear-gradient(90deg,#f97316,#ea580c,#f97316)', boxShadow: '0 0 20px rgba(249,115,22,0.4)' }}>
-            <div className="relative z-10 w-full flex items-center justify-between">
-              <div className="flex flex-col items-start leading-tight gap-1">
-                <span className="text-[11px] md:text-sm font-black uppercase tracking-widest text-yellow-200 animate-pulse bg-black/20 px-2 py-0.5 rounded-md inline-block">⚠️ Students Week Offer Ends In {formatTime(timeLeft.h)}:{formatTime(timeLeft.m)}:{formatTime(timeLeft.s)}</span>
-                <span className="text-[15px] md:text-lg font-black uppercase tracking-[0.05em] text-white">Download All Courses</span>
-              </div>
-              <ArrowRight size={24} className="text-white group-hover:translate-x-1 transition-transform drop-shadow-md" />
-            </div>
+      {/* ═══ STICKY BUY BAR ═══ */}
+      <div className={`fixed inset-x-3 bottom-3 z-[70] transition-[transform,opacity] duration-300 ${showStickyBar ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-[130%] opacity-0'}`}>
+        <div className="mx-auto flex max-w-xl items-center gap-3 rounded-full bg-ink/95 py-2 pl-5 pr-2 text-ivory shadow-[0_16px_40px_-12px_rgba(23,17,13,0.6)] ring-1 ring-gold/30 backdrop-blur-md">
+          <div className="min-w-0 leading-tight">
+            <p className="whitespace-nowrap font-heading text-[clamp(17px,5.2vw,20px)]">{country.formattedPrice}</p>
+            <p className="text-[11px] text-ivory/55">Ends in <Countdown className="text-gold-light" /></p>
+          </div>
+          <button type="button" onClick={openPaymentModal} className="btn-buy ml-auto shrink-0 !px-5 !py-3 text-[14.5px] font-semibold">
+            Get access <ArrowRight size={16} strokeWidth={2.5} className="ml-0.5 inline" />
           </button>
         </div>
       </div>
 
-      {/* ═══════ PAYMENT MODAL ═══════ */}
+      {/* ═══ PAYMENT SHEET ═══ */}
       {showPaymentModal && (
-        <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center p-4 gap-3">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => !isLoading && setShowPaymentModal(false)} />
-          
-          {/* Timer above the modal */}
-          <div className="relative z-10 w-full max-w-md bg-red-50 rounded-2xl p-3 flex items-center justify-between border border-red-100 shadow-lg animate-[fadeIn_0.3s_ease-out]">
-            <div className="flex items-center gap-2">
-              <Timer size={14} className="text-blue-600 animate-pulse" />
-              <span className="text-xs font-bold text-gray-900">Students Week Offer ends in:</span>
-            </div>
-            <div className="flex items-center gap-0.5 font-display font-bold text-sm tabular-nums text-blue-600 bg-white px-2.5 py-1 rounded-md border border-red-100 shadow-sm">
-              <span>{formatTime(timeLeft.h)}</span>
-              <span className="text-gray-400">:</span>
-              <span>{formatTime(timeLeft.m)}</span>
-              <span className="text-gray-400">:</span>
-              <span>{formatTime(timeLeft.s)}</span>
-            </div>
-          </div>
-
-          <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden animate-[fadeIn_0.3s_ease-out]">
-            <button aria-label="Close payment modal" onClick={() => !isLoading && setShowPaymentModal(false)} className="absolute top-3 right-3 z-20 w-8 h-8 flex items-center justify-center bg-white/20 hover:bg-white/40 rounded-full text-white transition-colors cursor-pointer">
-              <X size={16} />
-            </button>
-
-            {/* Header */}
-            <div className="bg-gray-900 text-white p-6 pb-8 relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-48 h-48 bg-blue-500/20 rounded-full blur-3xl -mr-16 -mt-16"></div>
-              <div className="relative z-10">
-                <div className="inline-flex items-center gap-2 text-yellow-400 text-xs font-bold uppercase tracking-widest mb-3">
-                  <Sparkles size={14} className="fill-yellow-400" />
-                  Complete Bundle
+        <div className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Checkout">
+          <div className="absolute inset-0 bg-ink/70 backdrop-blur-sm" onClick={() => !isLoading && setShowPaymentModal(false)} />
+          <div className="sheet-in relative max-h-[94dvh] w-full max-w-md overflow-y-auto rounded-t-[28px] bg-ivory shadow-2xl sm:rounded-[28px]">
+            <div className="relative overflow-hidden bg-ink px-6 pb-6 pt-4 text-ivory">
+              <div className="mudcloth-dark pointer-events-none absolute inset-0 opacity-30" />
+              <div className="relative">
+                <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-ivory/25 sm:hidden" />
+                <button type="button" aria-label="Close" onClick={() => !isLoading && setShowPaymentModal(false)} className="absolute -top-1 right-0 flex size-9 items-center justify-center rounded-full bg-ivory/10 text-ivory">
+                  <X size={18} />
+                </button>
+                <p className="text-[11.5px] font-semibold uppercase tracking-[0.2em] text-gold-light">Complete bundle · {country.flag}</p>
+                <p className="mt-1.5 font-heading text-[24px]">All {COURSES.length} courses</p>
+                <div className="mt-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                  <span className="whitespace-nowrap font-heading text-[clamp(30px,9.5vw,38px)] leading-none">{country.formattedPrice}</span>
+                  <span className="whitespace-nowrap text-[15px] text-ivory/35 line-through">{country.formattedOriginalPrice}</span>
+                  <span className="rounded-full bg-forest px-2 py-0.5 text-[11px] font-bold text-white">Save 66%</span>
                 </div>
-                <h3 className="text-2xl font-display font-bold mb-2">All {COURSES.length} Courses</h3>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-display font-black">{country.formattedPrice}</span>
-                  <span className="text-gray-400 text-sm line-through">{country.formattedOriginalPrice}</span>
-                  <span className="bg-emerald-500/20 text-emerald-400 text-xs font-bold px-2 py-0.5 rounded-full">66% OFF</span>
-                </div>
+                <p className="mt-2.5 text-[12.5px] text-ivory/60">Students Week price ends in <Countdown className="font-semibold text-gold-light" /></p>
               </div>
             </div>
 
-            {/* What's Included */}
-            <div className="p-6 pb-3">
-              <div className="grid grid-cols-2 gap-2 mb-4">
-                {["12 Premium Courses", "10,000+ Textures", "Software Guides", "Official Certificate", "24/7 Team Support", "Lifetime Access"].map((item, i) => (
-                  <div key={i} className="flex items-center gap-2 text-xs text-gray-700 font-medium">
-                    <CheckCircle2 size={12} className="text-emerald-500 shrink-0" />
-                    {item}
+            <div className="p-6">
+              <div className="space-y-3.5">
+                <div>
+                  <label htmlFor="pay-name" className="mb-1.5 block text-[13px] font-semibold text-ink/75">Full name</label>
+                  <div className="relative">
+                    <User size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink/35" />
+                    <input
+                      id="pay-name" type="text" autoComplete="name" placeholder="e.g. Chioma Okafor" value={fullName}
+                      onChange={(e) => { setFullName(e.target.value); setFullNameError(false); }}
+                      className={`w-full rounded-2xl border bg-white py-3.5 pl-11 pr-4 text-[16px] outline-none transition placeholder:text-ink/30 focus:border-clay focus:ring-4 focus:ring-clay/10 ${fullNameError ? 'border-red-500' : 'border-sand-deep'}`}
+                    />
+                  </div>
+                  {fullNameError && <p className="mt-1.5 text-[12.5px] font-medium text-red-600">Please enter your full name</p>}
+                </div>
+                <div>
+                  <label htmlFor="pay-email" className="mb-1.5 block text-[13px] font-semibold text-ink/75">Email <span className="font-normal text-ink/45">· your access link is sent here</span></label>
+                  <div className="relative">
+                    <Mail size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink/35" />
+                    <input
+                      id="pay-email" type="email" inputMode="email" autoComplete="email" autoCapitalize="off" placeholder="you@gmail.com" value={email}
+                      onChange={(e) => { setEmail(e.target.value); setEmailError(false); }}
+                      onKeyDown={(e) => { if (e.key === 'Enter') handlePayment(); }}
+                      className={`w-full rounded-2xl border bg-white py-3.5 pl-11 pr-4 text-[16px] outline-none transition placeholder:text-ink/30 focus:border-clay focus:ring-4 focus:ring-clay/10 ${emailError ? 'border-red-500' : 'border-sand-deep'}`}
+                    />
+                  </div>
+                  {emailError && <p className="mt-1.5 text-[12.5px] font-medium text-red-600">Please enter a valid email address</p>}
+                </div>
+              </div>
+
+              <button type="button" onClick={handlePayment} disabled={isLoading} className="btn-buy mt-5 w-full text-[16.5px] font-semibold disabled:opacity-70">
+                {isLoading ? <span className="inline-flex items-center gap-2"><Loader2 className="animate-spin" size={19} /> Opening checkout…</span> : <span className="inline-flex items-center gap-2">Continue to secure payment <ArrowRight size={18} strokeWidth={2.5} /></span>}
+              </button>
+
+              <p className="mt-3 flex items-center justify-center gap-1.5 text-[12.5px] text-ink/50">
+                <Lock size={13} /> Secure checkout by Selar · Pay in {country.currencyCode}
+              </p>
+
+              <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-sand pt-5">
+                {['12 premium courses', '3 paid projects', 'Free software links', 'Certificate included', '24/7 WhatsApp help', 'Lifetime access'].map((item) => (
+                  <div key={item} className="flex items-center gap-1.5 text-[13px] text-ink/70">
+                    <Check size={14} strokeWidth={2.5} className="shrink-0 text-forest" /> {item}
                   </div>
                 ))}
               </div>
-
-
-
-              {/* Contact Inputs */}
-              <div className="space-y-3 mb-4">
-                <div>
-                  <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 px-1">Full Name</label>
-                  <input
-                    type="text"
-                    placeholder="Your full name"
-                    value={fullName}
-                    onChange={(e) => { setFullName(e.target.value); setFullNameError(false); }}
-                    className={`w-full px-4 py-2.5 bg-gray-50 border ${fullNameError ? 'border-red-500 bg-red-50' : 'border-gray-200'} rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all`}
-                  />
-                  {fullNameError && <p className="text-red-500 text-[10px] mt-1 px-1 font-bold">Enter your full name</p>}
-                </div>
-                <div>
-                  <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 px-1">Email Address</label>
-                  <div className="relative">
-                    <Mail size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
-                    <input
-                      type="email"
-                      placeholder="your@email.com"
-                      value={email}
-                      onChange={(e) => { setEmail(e.target.value); setEmailError(false); }}
-                      className={`w-full pl-10 pr-4 py-2.5 bg-gray-50 border ${emailError ? 'border-red-500 bg-red-50' : 'border-gray-200'} rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all`}
-                    />
-                  </div>
-                  {emailError && <p className="text-red-500 text-[10px] mt-1 px-1 font-bold">Enter a valid email address</p>}
-                </div>
-              </div>
-
-              {paymentError && <p className="text-red-500 text-xs mb-3 text-center bg-red-50 p-2 rounded">{paymentError}</p>}
-
-              {/* Pay Button */}
-              <button
-                onClick={handlePayment}
-                disabled={isLoading}
-                className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-lg flex items-center justify-center gap-2 transition-all shadow-xl shadow-blue-500/20 hover:shadow-blue-500/30 active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed group"
-              >
-                {isLoading ? (
-                  <><Loader2 className="animate-spin" size={20} /> Processing...</>
-                ) : (
-                  <>
-                    <Download size={18} />
-                    Download Courses
-                    <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-                  </>
-                )}
-              </button>
-              <ReviewTicker />
-              <div className="flex items-center justify-center gap-2 mt-3 text-[10px] text-gray-400">
-                <Lock size={10} /> SSL Secured Payment • 7-Day Money-Back Guarantee
-              </div>
+              <p className="mt-5 flex items-start gap-2 rounded-2xl bg-forest-light px-3.5 py-3 text-[12.5px] leading-snug text-forest">
+                <ShieldCheck size={16} className="mt-px shrink-0" /> 7-day money-back guarantee. Not for you? Contact us within 7 days for a full refund.
+              </p>
             </div>
           </div>
         </div>
       )}
 
-      {/* ═══════ PAYMENT SUCCESS OVERLAY ═══════ */}
+      {/* ═══ PAYMENT SUCCESS OVERLAY ═══ */}
       {paymentSuccess && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-[fadeIn_0.5s_ease]">
-          <div className="bg-white rounded-[2rem] p-8 max-w-lg w-full text-center shadow-[0_20px_50px_rgba(0,0,0,0.3)] border border-gray-100 relative overflow-hidden max-h-[90vh] overflow-y-auto">
-            <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-400 to-indigo-500"></div>
-            <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm">
-              <Check size={40} className="text-blue-600" strokeWidth={3} />
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/80 p-4 backdrop-blur-md">
+          <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[28px] bg-ivory p-8 text-center shadow-2xl">
+            <div className="mx-auto mb-6 flex size-20 items-center justify-center rounded-full bg-forest-light">
+              <Check size={40} className="text-forest" strokeWidth={3} />
             </div>
-            <h2 className="text-3xl font-display font-black text-gray-900 mb-2">Payment Successful!</h2>
-            <p className="text-gray-500 mb-6 leading-relaxed">
-              Your payment of <span className="font-bold text-gray-900">{country.formattedPrice}</span> was received. Welcome to Avada!
+            <h2 className="mb-2 font-heading text-3xl text-ink">Payment successful</h2>
+            <p className="mb-6 leading-relaxed text-ink/60">
+              Your payment of <span className="font-semibold text-ink">{country.formattedPrice}</span> was received. Welcome to Avada!
             </p>
-            <div className="bg-gray-50 rounded-2xl p-5 mb-6 text-left border border-gray-100">
-              <div className="flex items-center gap-2 mb-2">
-                <Sparkles size={16} className="text-blue-600" />
-                <h3 className="font-bold text-gray-900">Your Course Access Link:</h3>
-              </div>
-              <p className="text-sm text-gray-600 mb-3 leading-relaxed">
-                Click the link below to access all your courses on Google Drive. <strong>Please bookmark or save this link securely.</strong>
+            <div className="mb-6 rounded-2xl border border-sand bg-white p-5 text-left">
+              <h3 className="mb-2 font-semibold text-ink">Your course access link</h3>
+              <p className="mb-3 text-sm leading-relaxed text-ink/60">
+                Open all your courses on Google Drive. <strong>Please bookmark or save this link.</strong>
               </p>
-              <a
-                href="https://drive.google.com/drive/folders/1CCyv9u82HiYI8jnyULISfBoGMcbcqd9U?usp=drive_link"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block w-full bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold py-3 px-4 rounded-xl text-center border border-blue-200 transition-colors break-all text-xs sm:text-sm"
-              >
-                Access Courses on Google Drive
+              <a href="https://drive.google.com/drive/folders/1CCyv9u82HiYI8jnyULISfBoGMcbcqd9U?usp=drive_link" target="_blank" rel="noopener noreferrer" className="btn-buy block w-full text-center text-sm font-semibold">
+                Access courses on Google Drive
               </a>
             </div>
-            <div className="bg-gray-50 rounded-2xl p-4 mb-8 text-left border border-gray-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="mb-8 flex flex-col items-start justify-between gap-4 rounded-2xl border border-sand bg-white p-4 text-left sm:flex-row sm:items-center">
               <div>
-                <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Receipt Number</div>
-                <div className="font-mono text-xs text-gray-600 truncate">{paymentSuccess}</div>
+                <div className="mb-1 text-[10px] font-semibold uppercase tracking-widest text-ink/40">Receipt number</div>
+                <div className="truncate font-mono text-xs text-ink/60">{paymentSuccess}</div>
               </div>
-              <div className="sm:text-right w-full sm:w-auto p-3 bg-white rounded-lg border border-gray-100">
-                <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Support / WhatsApp</div>
-                <a href="https://wa.me/2348185450153" target="_blank" rel="noopener noreferrer" className="font-bold text-green-600 hover:text-green-700">WhatsApp Support</a>
-              </div>
+              <a href="https://wa.me/2348185450153" target="_blank" rel="noopener noreferrer" className="font-semibold text-forest">WhatsApp support</a>
             </div>
-            <button
-              onClick={() => setPaymentSuccess(null)}
-              className="w-full bg-gray-900 text-white font-bold py-4 rounded-xl hover:bg-black transition-all shadow-lg hover:shadow-xl active:scale-[0.98]"
-            >
-              Close & Start Learning
+            <button type="button" onClick={() => setPaymentSuccess(null)} className="w-full rounded-full bg-ink py-4 font-semibold text-ivory">
+              Close &amp; start learning
             </button>
           </div>
         </div>
       )}
 
-      <WhatsAppButton />
       <SocialProofToast />
     </div>
   );

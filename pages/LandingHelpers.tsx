@@ -125,12 +125,12 @@ export const SocialProofToast: React.FC = () => {
   const j = cityList[idx % cityList.length];
 
   return (
-    <div className={`fixed bottom-20 left-4 z-[70] transition-all duration-500 ${visible ? 'translate-x-0 opacity-100' : '-translate-x-full opacity-0'}`}>
-      <div className="bg-white/95 backdrop-blur-xl border border-slate-200 rounded-2xl px-5 py-3 shadow-2xl flex items-center gap-3 max-w-xs">
-        <div className="w-8 h-8 bg-emerald-50 rounded-full flex items-center justify-center shrink-0"><CheckCircle size={16} className="text-emerald-600" /></div>
-        <div>
-          <p className="text-sm font-bold text-slate-900">{j.name} from {j.city}, {country.name} {country.flag}</p>
-          <p className="text-xs text-slate-500">just enrolled • 2 min ago</p>
+    <div className={`pointer-events-none fixed left-3 top-3 z-[70] transition-[transform,opacity] duration-500 ${visible ? 'translate-y-0 opacity-100' : '-translate-y-[150%] opacity-0'}`}>
+      <div className="flex max-w-[300px] items-center gap-2.5 rounded-full border border-[#efe5d6] bg-[#faf6f0]/95 py-1.5 pl-1.5 pr-4 shadow-[0_12px_30px_-12px_rgba(23,17,13,0.35)] backdrop-blur-xl">
+        <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#17110d]"><CheckCircle size={15} className="text-[#e9c77b]" /></div>
+        <div className="min-w-0 leading-tight">
+          <p className="truncate text-[13px] font-semibold text-[#17110d]">{j.name} from {j.city} {country.flag}</p>
+          <p className="text-[11.5px] text-[#17110d]/55">just enrolled</p>
         </div>
       </div>
     </div>
