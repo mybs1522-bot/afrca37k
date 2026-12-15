@@ -10,7 +10,6 @@ import { COURSES } from '../constants';
 import { openSelarCheckout } from '../services/razorpay';
 import { trackInitiateCheckout, trackLead, trackAddPaymentInfo, trackSubmitApplication, trackPurchase, trackCompleteRegistration } from '../lib/pixel';
 import { useCountry } from '../lib/CountryContext';
-import { CountrySelector } from '../components/CountrySelector';
 import { InteriorsShowcase } from '../components/InteriorsShowcase';
 import { SocialProofToast } from './LandingHelpers';
 
@@ -270,25 +269,11 @@ const LandingPage: React.FC = () => {
         </div>
       </div>
 
-      {/* ═══ HEADER ═══ */}
-      <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-3.5">
-        <a href="/" className="flex items-baseline gap-1.5" aria-label="Avada Design home">
-          <span className="font-heading text-[22px] text-ink">Avada</span>
-          <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-clay">Design</span>
-        </a>
-        <CountrySelector variant="pill" />
-      </header>
-
       <main>
         {/* ═══ 1. HERO ═══ */}
         <section className="relative">
           <div className="mudcloth-light fade-b pointer-events-none absolute inset-x-0 top-0 h-72" />
-          <div className="relative mx-auto max-w-3xl px-5 pb-14 pt-4 text-center">
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-gold/40 bg-white/80 py-1 pl-1.5 pr-3 text-[12.5px] font-medium text-ink/75 backdrop-blur">
-              <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] font-semibold text-gold-light">{country.flag} {country.name}</span>
-              12 courses · 1 price · certificate
-            </p>
-
+          <div className="relative mx-auto max-w-3xl px-5 pb-14 pt-7 text-center">
             <p className="font-script text-[30px] leading-none text-clay">We will teach YOU to</p>
             <h1 className="text-balance font-heading text-[36px] uppercase leading-[0.98] text-ink sm:text-6xl">
               Design homes, offices &amp; villas <span className="mt-1 block text-[30px] leading-none text-clay sm:text-5xl">and get clients worldwide</span>
