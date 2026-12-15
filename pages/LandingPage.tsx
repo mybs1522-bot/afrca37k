@@ -1,15 +1,17 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import {
   ArrowRight, Check, X, Mail, Lock, Loader2, ShieldCheck, Zap, MessageCircle, Users, Briefcase,
-  Laptop, Play, Star, User, Award, Clock, GraduationCap, Globe, Home, Building2, Ruler, Sparkles, Landmark, TrendingUp,
+  Laptop, Play, Star, Download, BookOpen, User, Award, Clock, GraduationCap, Globe, Home, Building2, Ruler, Sparkles, Landmark, TrendingUp,
 } from 'lucide-react';
 const BelowFoldSections = lazy(() => import('../components/BelowFoldSections'));
 const BeforeAfterSlider = lazy(() => import('../components/BeforeAfterSlider'));
+const CourseTopicsSheet = lazy(() => import('../components/CourseTopicsSheet'));
 import { COURSES } from '../constants';
 import { openSelarCheckout } from '../services/razorpay';
 import { trackInitiateCheckout, trackLead, trackAddPaymentInfo, trackSubmitApplication, trackPurchase, trackCompleteRegistration } from '../lib/pixel';
 import { useCountry } from '../lib/CountryContext';
 import { CountrySelector } from '../components/CountrySelector';
+import { InteriorsShowcase } from '../components/InteriorsShowcase';
 import { SocialProofToast } from './LandingHelpers';
 
 /* ════════════════════════════════════════════════════════════════════
@@ -202,6 +204,7 @@ const LandingPage: React.FC = () => {
 
   // Payment sheet state
   const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [showTopics, setShowTopics] = useState(false);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [fullNameError, setFullNameError] = useState(false);
@@ -306,12 +309,29 @@ const LandingPage: React.FC = () => {
                 { Icon: Globe, t: <>Earn <strong className="font-extrabold text-ink">{GLOBAL_RATE}</strong> per design from overseas clients</> },
                 { Icon: Home, t: <>Or charge <strong className="whitespace-nowrap font-extrabold text-ink">{country.earningRange}</strong> locally</> },
                 { Icon: Briefcase, t: <><strong className="font-extrabold text-ink">3 paid projects</strong> included, so you earn while you learn</> },
+                { Icon: Download, t: <><strong className="font-extrabold text-ink">Software install links</strong> included</> },
               ].map(({ Icon, t }, i) => (
                 <li key={i} className="flex items-center gap-3 rounded-xl border-2 border-ink bg-white px-3 py-2.5 text-[14.5px] leading-snug text-ink/75 shadow-[3px_3px_0_#17110d]">
                   <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-clay text-white"><Icon size={17} /></span>
                   <span>{t}</span>
                 </li>
               ))}
+              {/* certificate: highlighted to catch attention */}
+              <li className="relative flex items-center gap-3 rounded-xl border-2 border-ink bg-gradient-to-r from-gold-pale via-[#fff4d6] to-gold-pale px-3 py-3 text-[14.5px] leading-snug text-ink shadow-[3px_3px_0_#17110d]">
+                <span className="absolute -top-2.5 right-3 rounded-full border-2 border-ink bg-clay px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">Global skill</span>
+                <svg viewBox="0 0 48 48" className="size-11 shrink-0 drop-shadow-[0_2px_0_#17110d]" aria-hidden>
+                  <path d="M15 30 L10 46 L17 42 L21 47 L24 34 Z" fill="#f15a22" stroke="#17110d" strokeWidth="1.5" strokeLinejoin="round" />
+                  <path d="M33 30 L38 46 L31 42 L27 47 L24 34 Z" fill="#f15a22" stroke="#17110d" strokeWidth="1.5" strokeLinejoin="round" />
+                  <path d="M24 2 l3.6 2.8 4.5-.6 1.7 4.2 4.2 1.7-.6 4.5L44.2 18l-2.8 3.6.6 4.5-4.2 1.7-1.7 4.2-4.5-.6L24 34.2l-3.6-2.8-4.5.6-1.7-4.2-4.2-1.7.6-4.5L3.8 18l2.8-3.6-.6-4.5 4.2-1.7 1.7-4.2 4.5.6Z" fill="#c9973b" stroke="#17110d" strokeWidth="1.5" strokeLinejoin="round" />
+                  <circle cx="24" cy="18" r="9.5" fill="#fff8e6" stroke="#17110d" strokeWidth="1.3" />
+                  <g fill="none" stroke="#17110d" strokeWidth="1.2">
+                    <circle cx="24" cy="18" r="6" />
+                    <ellipse cx="24" cy="18" rx="2.6" ry="6" />
+                    <path d="M18 18h12M19 14.8h10M19 21.2h10" />
+                  </g>
+                </svg>
+                <span><strong className="font-extrabold">Global skill certificate</strong> after you finish the course</span>
+              </li>
             </ul>
 
             <div className="mx-auto mt-7 max-w-sm">
@@ -340,10 +360,13 @@ const LandingPage: React.FC = () => {
           </div>
         </section>
 
+        {/* ═══ 1b. EXAMPLE RENDERS ═══ */}
+        <InteriorsShowcase />
+
         {/* ═══ 4. ALL 12 COURSES ═══ */}
         <section className="overflow-hidden border-y border-sand bg-white py-14">
           <div className="px-5">
-            <SectionTitle kicker="The full toolkit" title="12 courses. Every tool the industry uses." sub="From drawing plans to photo-real renders and AI, in the order you need them." />
+            <SectionTitle title={<>12 Courses + AI <span className="text-clay">at one price</span></>} />
           </div>
           <div className="edge-fade flex flex-col gap-3">
             {[COURSES.slice(0, 6), COURSES.slice(6, 12)].map((row, r) => (
@@ -360,7 +383,12 @@ const LandingPage: React.FC = () => {
               </div>
             ))}
           </div>
-          <p className="mt-6 flex items-center justify-center gap-2 text-[13px] font-medium text-ink/60">
+          <div className="mt-6 flex justify-center px-5">
+            <button type="button" onClick={() => setShowTopics(true)} className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-white px-6 py-3 text-[15px] font-bold text-ink shadow-[3px_3px_0_#17110d] active:translate-y-0.5 active:shadow-none">
+              <BookOpen size={18} className="text-clay" /> See topics
+            </button>
+          </div>
+          <p className="mt-4 flex items-center justify-center gap-2 text-[13px] font-medium text-ink/60">
             <Award size={16} className="text-gold" /> Certificate included with every course
           </p>
         </section>
@@ -368,7 +396,7 @@ const LandingPage: React.FC = () => {
         {/* ═══ 2. MONEY: LOCAL VS GLOBAL (light, simple) ═══ */}
         <section className="bg-sand/60 px-5 py-14">
           <div className="mx-auto max-w-xl">
-            <SectionTitle kicker="Same skill, bigger pay" title={<>Design once. <span className="text-clay">Get paid in dollars.</span></>} sub="The same design pays more when the client is abroad." />
+            <SectionTitle title={<>You can earn <span className="text-clay">per design</span></>} />
 
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-2xl border-2 border-ink bg-white p-4 shadow-[3px_3px_0_#17110d]">
@@ -403,6 +431,38 @@ const LandingPage: React.FC = () => {
                 </li>
               ))}
             </ul>
+          </div>
+        </section>
+
+        {/* ═══ 5. WHY AVADA (bento, layout adapted from 21st.dev bento grids) ═══ */}
+        <section className="mx-auto max-w-5xl px-5 py-16">
+          <SectionTitle kicker="More than videos" title={<>Why 50,000+ students <em className="not-italic text-clay">choose Avada</em></>} />
+          <div className="grid gap-3 md:grid-cols-3">
+            <div className="overflow-hidden rounded-[24px] bg-ink text-ivory md:col-span-2">
+              <LightImage webp="/web/student1.webp" src="/student1.jpg" width={800} height={450} alt="Messages from Avada students" loading="lazy" decoding="async" className="block h-auto w-full" />
+              <div className="p-5">
+                <Briefcase size={20} className="text-gold-light" />
+                <h3 className="mt-3 font-heading text-[22px] leading-snug">3 paid freelance projects</h3>
+                <p className="text-pretty mt-1.5 text-[14.5px] leading-relaxed text-ivory/65">Real client work worth $300 when you finish. You earn, build confidence and fill your portfolio at the same time.</p>
+              </div>
+            </div>
+            <div className="rounded-[24px] border border-sand bg-white p-5">
+              <span className="flex size-10 items-center justify-center rounded-xl bg-gold-pale text-gold"><Laptop size={20} /></span>
+              <h3 className="mt-4 font-heading text-[21px] leading-snug">Free software + setup help</h3>
+              <p className="text-pretty mt-1.5 text-[14.5px] leading-relaxed text-ink/60">No need to pay for expensive licences. We share the free and student versions and help you install them.</p>
+            </div>
+            <div className="rounded-[24px] border border-sand bg-white p-5">
+              <span className="flex size-10 items-center justify-center rounded-xl bg-forest-light text-forest"><Users size={20} /></span>
+              <h3 className="mt-4 font-heading text-[21px] leading-snug">A community near you</h3>
+              <p className="text-pretty mt-1.5 text-[14.5px] leading-relaxed text-ink/60">Meet architects, interior designers and studio owners in {country.topCities}. Share work and get referrals.</p>
+            </div>
+            <div className="overflow-hidden rounded-[24px] border border-sand bg-white md:col-span-2">
+              <LightImage webp="/web/student2.webp" src="/student2.jpg" width={800} height={168} alt="Avada students in a live class" loading="lazy" decoding="async" className="block h-auto w-full" />
+              <div className="flex items-center gap-3 p-5">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-clay-light text-clay"><MessageCircle size={20} /></span>
+                <p className="text-[14.5px] leading-relaxed text-ink/70"><strong className="font-semibold text-ink">Never learn alone.</strong> Live classes and 24/7 WhatsApp help whenever you get stuck.</p>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -490,38 +550,6 @@ const LandingPage: React.FC = () => {
           </div>
         </section>
 
-        {/* ═══ 5. WHY AVADA (bento, layout adapted from 21st.dev bento grids) ═══ */}
-        <section className="mx-auto max-w-5xl px-5 py-16">
-          <SectionTitle kicker="More than videos" title={<>Why 50,000+ students <em className="not-italic text-clay">choose Avada</em></>} />
-          <div className="grid gap-3 md:grid-cols-3">
-            <div className="overflow-hidden rounded-[24px] bg-ink text-ivory md:col-span-2">
-              <LightImage webp="/web/student1.webp" src="/student1.jpg" width={800} height={450} alt="Messages from Avada students" loading="lazy" decoding="async" className="block h-auto w-full" />
-              <div className="p-5">
-                <Briefcase size={20} className="text-gold-light" />
-                <h3 className="mt-3 font-heading text-[22px] leading-snug">3 paid freelance projects</h3>
-                <p className="text-pretty mt-1.5 text-[14.5px] leading-relaxed text-ivory/65">Real client work worth $300 when you finish. You earn, build confidence and fill your portfolio at the same time.</p>
-              </div>
-            </div>
-            <div className="rounded-[24px] border border-sand bg-white p-5">
-              <span className="flex size-10 items-center justify-center rounded-xl bg-gold-pale text-gold"><Laptop size={20} /></span>
-              <h3 className="mt-4 font-heading text-[21px] leading-snug">Free software + setup help</h3>
-              <p className="text-pretty mt-1.5 text-[14.5px] leading-relaxed text-ink/60">No need to pay for expensive licences. We share the free and student versions and help you install them.</p>
-            </div>
-            <div className="rounded-[24px] border border-sand bg-white p-5">
-              <span className="flex size-10 items-center justify-center rounded-xl bg-forest-light text-forest"><Users size={20} /></span>
-              <h3 className="mt-4 font-heading text-[21px] leading-snug">A community near you</h3>
-              <p className="text-pretty mt-1.5 text-[14.5px] leading-relaxed text-ink/60">Meet architects, interior designers and studio owners in {country.topCities}. Share work and get referrals.</p>
-            </div>
-            <div className="overflow-hidden rounded-[24px] border border-sand bg-white md:col-span-2">
-              <LightImage webp="/web/student2.webp" src="/student2.jpg" width={800} height={168} alt="Avada students in a live class" loading="lazy" decoding="async" className="block h-auto w-full" />
-              <div className="flex items-center gap-3 p-5">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-clay-light text-clay"><MessageCircle size={20} /></span>
-                <p className="text-[14.5px] leading-relaxed text-ink/70"><strong className="font-semibold text-ink">Never learn alone.</strong> Live classes and 24/7 WhatsApp help whenever you get stuck.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* ═══ 6. HOW IT WORKS + PRICING ═══ */}
         <section className="relative overflow-hidden bg-sand/50 px-5 py-16">
           <div className="mudcloth-light pointer-events-none absolute inset-0 opacity-60" />
@@ -558,6 +586,12 @@ const LandingPage: React.FC = () => {
         <p className="font-heading text-[22px] text-ivory">Avada <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.28em] text-gold-light">Design</span></p>
         <p className="mt-2 text-[12.5px]">Design education for Africa and the world · © 2026</p>
       </footer>
+
+      {showTopics && (
+        <Suspense fallback={null}>
+          <CourseTopicsSheet open={showTopics} onClose={() => setShowTopics(false)} />
+        </Suspense>
+      )}
 
       {/* ═══ STICKY BUY BAR ═══ */}
       <div className={`fixed inset-x-3 bottom-3 z-[70] transition-[transform,opacity] duration-300 ${showStickyBar ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-[130%] opacity-0'}`}>

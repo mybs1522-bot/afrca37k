@@ -2,7 +2,6 @@ import React from 'react';
 import { Check, X, Plus, Star, Quote } from 'lucide-react';
 import {
   PROBLEM_POINTS, TRANSFORMATION_STORIES, TESTIMONIALS_LANDING, FAQ_ITEMS_LANDING,
-  PAGE_PREVIEWS_ROW1, PAGE_PREVIEWS_ROW2,
 } from '../pages/LandingHelpers';
 import { useCountry } from '../lib/CountryContext';
 import { PricingCard, SectionTitle, Motif, GLOBAL_RATE } from '../pages/LandingPage';
@@ -12,9 +11,6 @@ interface BelowFoldSectionsProps {
   setOpenFaqIndex: (index: number | null) => void;
   openPaymentModal: () => void;
 }
-
-/** '/renders/RENDER-1.jpg' -> '/web/renders/RENDER-1.webp' (same picture, a fraction of the data) */
-const light = (src: string) => src.replace('/renders/', '/web/renders/').replace(/\.jpg$/, '.webp');
 
 /** Review card (layout adapted from a 21st.dev testimonials marquee). */
 const ReviewCard: React.FC<{ name: string; role: string; content: string }> = ({ name, role, content }) => (
@@ -56,28 +52,10 @@ export const BelowFoldSections: React.FC<BelowFoldSectionsProps> = ({ openFaqInd
 
   return (
     <>
-      {/* ═══ STUDENT WORK ═══ */}
+      {/* ═══ STUDENT STORIES ═══ */}
       <section className="cv-auto relative overflow-hidden bg-ink py-16 text-ivory">
         <div className="mudcloth-dark pointer-events-none absolute inset-0 opacity-25" />
-        <div className="relative px-5">
-          <SectionTitle dark kicker="Made by students" title={<>This could be your work <em className="not-italic text-clay">in 30 days</em></>} sub="Real renders from students who started where you are now." />
-        </div>
-        <div className="edge-fade relative flex flex-col gap-3">
-          {[PAGE_PREVIEWS_ROW1, PAGE_PREVIEWS_ROW2].map((row, r) => (
-            <div key={r} className={`${r ? 'animate-scroll-right' : 'animate-scroll-left'} gap-3 hover:pause`}>
-              {[...row, ...row].map((src, i) => (
-                <div key={`${r}-${i}`} className="aspect-[4/3] w-[230px] shrink-0 overflow-hidden rounded-2xl bg-ink-soft ring-1 ring-ivory/10 sm:w-[280px]">
-                  <picture>
-                    <source srcSet={light(src)} type="image/webp" />
-                    <img src={src} alt="Student render" loading="lazy" decoding="async" className="h-full w-full object-cover" />
-                  </picture>
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-
-        <div className="relative mx-auto mt-12 grid max-w-5xl gap-3 px-5 md:grid-cols-2">
+        <div className="relative mx-auto grid max-w-5xl gap-3 px-5 md:grid-cols-2">
           {TRANSFORMATION_STORIES.map((story) => (
             <article key={story.name} className="rounded-[24px] border border-ivory/10 bg-ivory/[0.04] p-5 text-left">
               <div className="flex items-center gap-3">
