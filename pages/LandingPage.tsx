@@ -595,14 +595,22 @@ const LandingPage: React.FC = () => {
 
       {/* ═══ STICKY BUY BAR ═══ */}
       <div className={`fixed inset-x-3 bottom-3 z-[70] transition-[transform,opacity] duration-300 ${showStickyBar ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-[130%] opacity-0'}`}>
-        <div className="mx-auto flex max-w-xl items-center gap-3 rounded-full bg-ink/95 py-2 pl-5 pr-2 text-ivory shadow-[0_16px_40px_-12px_rgba(23,17,13,0.6)] ring-1 ring-gold/30 backdrop-blur-md">
-          <div className="min-w-0 leading-tight">
-            <p className="whitespace-nowrap font-heading text-[clamp(17px,5.2vw,20px)]">{country.formattedPrice}</p>
-            <p className="text-[11px] text-ivory/55">Ends in <Countdown className="text-gold-light" /></p>
+        <div className="mx-auto max-w-xl overflow-hidden rounded-2xl border-2 border-ink bg-ink text-ivory shadow-[0_16px_40px_-12px_rgba(23,17,13,0.6)]">
+          {/* timer strip */}
+          <div className="flex items-center justify-center gap-2 bg-clay px-3 py-1.5 text-white">
+            <Clock size={15} strokeWidth={2.75} className="shrink-0" />
+            <span className="text-[12.5px] font-bold uppercase tracking-wide">66% off ends in</span>
+            <Countdown className="rounded-md bg-ink px-2 py-0.5 font-heading text-[15px] leading-none text-gold-light" />
           </div>
-          <button type="button" onClick={openPaymentModal} className="btn-buy ml-auto shrink-0 !px-5 !py-3 text-[14.5px] font-semibold">
-            Get access <ArrowRight size={16} strokeWidth={2.5} className="ml-0.5 inline" />
-          </button>
+          <div className="flex items-center gap-3 py-2 pl-4 pr-2">
+            <div className="min-w-0 leading-tight">
+              <p className="whitespace-nowrap font-heading text-[clamp(18px,5.4vw,21px)]">{country.formattedPrice}</p>
+              <p className="whitespace-nowrap text-[11.5px] text-ivory/55"><span className="line-through">{country.formattedOriginalPrice}</span></p>
+            </div>
+            <button type="button" onClick={openPaymentModal} className="btn-buy ml-auto shrink-0 whitespace-nowrap !px-4 !py-3 text-[15px] font-bold">
+              Get All Courses <ArrowRight size={16} strokeWidth={2.75} className="ml-0.5 inline" />
+            </button>
+          </div>
         </div>
       </div>
 
