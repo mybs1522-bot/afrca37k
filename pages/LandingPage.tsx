@@ -263,7 +263,7 @@ const LandingPage: React.FC = () => {
       {/* ═══ OFFER BAR ═══ */}
       <div className="bg-ink text-ivory">
         <div className="mx-auto flex max-w-5xl items-center justify-center gap-2 px-3 py-2 text-[12.5px] font-medium">
-          <span className="text-gold-light">Earn in dollars · 66% off</span>
+          <span className="text-gold-light">12 Courses for 1 Price</span>
           <span className="text-ivory/30">|</span>
           <span>Ends in <Countdown className="font-semibold text-gold-light" /></span>
         </div>
