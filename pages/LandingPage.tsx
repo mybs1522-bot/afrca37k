@@ -4,6 +4,7 @@ import {
   Laptop, Play, Star, User, Award, Clock, GraduationCap, Globe, Home, Building2, Ruler, Sparkles, Landmark, TrendingUp,
 } from 'lucide-react';
 const BelowFoldSections = lazy(() => import('../components/BelowFoldSections'));
+const BeforeAfterSlider = lazy(() => import('../components/BeforeAfterSlider'));
 import { COURSES } from '../constants';
 import { openSelarCheckout } from '../services/razorpay';
 import { trackInitiateCheckout, trackLead, trackAddPaymentInfo, trackSubmitApplication, trackPurchase, trackCompleteRegistration } from '../lib/pixel';
@@ -285,9 +286,9 @@ const LandingPage: React.FC = () => {
               12 courses · 1 price · certificate
             </p>
 
-            <p className="font-script text-[30px] leading-none text-clay">Learn to</p>
+            <p className="font-script text-[30px] leading-none text-clay">We will teach YOU to</p>
             <h1 className="text-balance font-heading text-[36px] uppercase leading-[0.98] text-ink sm:text-6xl">
-              Design homes, offices &amp; villas <span className="mt-1 block text-[30px] leading-none text-clay sm:text-5xl">for clients worldwide</span>
+              Design homes, offices &amp; villas <span className="mt-1 block text-[30px] leading-none text-clay sm:text-5xl">and get clients worldwide</span>
             </h1>
             <p className="text-pretty mx-auto mt-4 max-w-lg text-[17px] font-semibold leading-snug text-ink">
               Clients in the US, UK and Europe pay in dollars, pounds and euros. Learn the skills in 15 days and start earning from them, right from {country.name}.
@@ -403,6 +404,14 @@ const LandingPage: React.FC = () => {
               ))}
             </ul>
           </div>
+        </section>
+
+        {/* ═══ 2b. BEFORE / AFTER SLIDER ═══ */}
+        <section className="px-5 py-14">
+          <SectionTitle kicker="Before & after" title={<>From bare walls <span className="text-clay">to paid design</span></>} sub="Unfinished rooms turned into spaces clients pay for. Drag to see the change." />
+          <Suspense fallback={<div className="mx-auto aspect-[4/3] max-w-2xl rounded-xl bg-sand" />}>
+            <BeforeAfterSlider />
+          </Suspense>
         </section>
 
         {/* ═══ 3. BANNERS (original images, swipeable) ═══ */}
