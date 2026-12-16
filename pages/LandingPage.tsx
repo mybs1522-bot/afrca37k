@@ -345,6 +345,54 @@ const LandingPage: React.FC = () => {
           </div>
         </section>
 
+        {/* ═══ 1a. WE HELP YOU TO ═══ */}
+        <section className="bg-[#f8f9fa] px-5 py-14 sm:py-16">
+          <h2 className="text-balance text-center font-heading text-[30px] leading-[1.12] text-ink sm:text-[40px]">We Help You To</h2>
+          <div className="mx-auto mt-7 max-w-3xl space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              {[
+                { e: '💼', t: 'Get a Better Job', d: 'Higher-paying design roles' },
+                { e: '🏢', t: 'Own Design Firm', d: 'Freelance & studio projects' },
+              ].map(({ e, t, d }) => (
+                <div key={t} className="flex items-start gap-4 rounded-2xl border-2 border-[#fde047] bg-white p-5">
+                  <span className="text-[26px] leading-none" aria-hidden>{e}</span>
+                  <div>
+                    <h3 className="text-[17px] font-bold text-ink">{t}</h3>
+                    <p className="mt-0.5 text-[14.5px] text-ink/60">{d}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex items-start gap-4 rounded-2xl border-2 border-[#fdba74] bg-[#fff6ec] p-5">
+              <span className="text-[26px] leading-none" aria-hidden>🎨</span>
+              <div>
+                <h3 className="text-[17px] font-bold text-ink">3 Interior Design Freelance Projects</h3>
+                <p className="mt-1 text-[14.5px] text-ink/60">Freelance paid projects to every student to gather real experience</p>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <span className="rounded-full bg-[#f97316] px-4 py-1.5 text-[15px] font-bold text-white">Worth $200</span>
+                  <span className="flex items-center gap-1.5 text-[13.5px] font-semibold text-emerald-700">
+                    <ShieldCheck size={16} className="shrink-0" /> Certificate on Completion
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* the main reason people join: highlighted */}
+            <div className="relative rounded-2xl border-2 border-ink bg-ink px-5 pb-6 pt-7 text-center text-ivory shadow-[4px_4px_0_#f15a22]">
+              <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-ink bg-gold-light px-3 py-0.5 text-[11px] font-black uppercase tracking-wider text-ink">
+                ⭐ #1 reason people join us
+              </span>
+              <p className="text-balance font-heading text-[24px] leading-[1.15] sm:text-[30px]">
+                What you pay us, <span className="text-gold-light">we give you back in 30 days</span> in freelance projects
+              </p>
+              <p className="text-pretty mx-auto mt-3 max-w-lg text-[15.5px] leading-relaxed text-ivory/75">
+                These projects build your <strong className="font-bold text-ivory">connections</strong> and <strong className="font-bold text-ivory">references</strong> in the industry. Most people join us for this reason.
+              </p>
+            </div>
+          </div>
+        </section>
+
         {/* ═══ 1b. EXAMPLE RENDERS ═══ */}
         <InteriorsShowcase />
 
