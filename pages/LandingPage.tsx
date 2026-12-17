@@ -18,6 +18,22 @@ import { SocialProofToast } from './LandingHelpers';
    Palette: ivory, sand, ink (espresso), clay (terracotta), gold, forest
    ════════════════════════════════════════════════════════════════════ */
 
+// Real software logos for the "12 courses included" grid (4 per row, 3 rows)
+const SOFTWARE_LOGOS: { name: string; src: string; tile?: string }[] = [
+  { name: 'AutoCAD', src: '/web/logos/autocad.webp' },
+  { name: 'Revit', src: '/web/logos/revit.webp' },
+  { name: 'SketchUp', src: '/web/logos/sketchup.webp' },
+  { name: '3ds Max', src: '/web/logos/3dsmax.webp' },
+  { name: 'V-Ray', src: '/web/logos/vray.webp' },
+  { name: 'Lumion', src: '/web/logos/lumion.webp' },
+  { name: 'D5 Render', src: '/web/logos/d5.webp' },
+  { name: 'Enscape', src: '/web/logos/enscape.webp' },
+  { name: 'Unreal Engine', src: '/web/logos/unreal.svg', tile: 'bg-black ring-1 ring-white/15' },
+  { name: 'Photoshop', src: '/web/logos/photoshop.webp' },
+  { name: 'Midjourney', src: '/web/logos/midjourney.svg', tile: 'bg-black ring-1 ring-white/15' },
+  { name: 'Stable Diffusion', src: '/web/logos/stablediffusion.svg', tile: 'bg-white' },
+];
+
 /** What overseas clients typically pay per design, shown on the page. Edit here if you want a different figure. */
 export const GLOBAL_RATE = '$100–$300';
 
@@ -32,6 +48,26 @@ export const Countdown: React.FC<{ className?: string }> = ({ className = '' }) 
   const [t, setT] = useState(calcTimeLeft);
   useEffect(() => { const id = window.setInterval(() => setT(calcTimeLeft()), 1000); return () => window.clearInterval(id); }, []);
   return <span className={`tabular-nums ${className}`}>{two(t.h)}:{two(t.m)}:{two(t.s)}</span>;
+};
+
+/** Big boxed timer (hrs / min / sec) for right above the main button. */
+export const CountdownBoxes: React.FC = () => {
+  const [t, setT] = useState(calcTimeLeft);
+  useEffect(() => { const id = window.setInterval(() => setT(calcTimeLeft()), 1000); return () => window.clearInterval(id); }, []);
+  const parts: [number, string][] = [[t.h, 'hrs'], [t.m, 'min'], [t.s, 'sec']];
+  return (
+    <div className="flex items-start justify-center gap-1.5" role="timer" aria-label="Time left for the offer">
+      {parts.map(([v, l], i) => (
+        <React.Fragment key={l}>
+          {i > 0 && <span aria-hidden="true" className="pt-1.5 font-heading text-[24px] leading-none text-clay">:</span>}
+          <span className="flex flex-col items-center">
+            <span className="min-w-[52px] rounded-xl bg-ink px-2 py-2 font-heading text-[26px] leading-none tabular-nums text-gold-light shadow-[0_3px_0_#f15a22]">{two(v)}</span>
+            <span className="mt-1.5 text-[10.5px] font-bold uppercase tracking-wider text-ink/50">{l}</span>
+          </span>
+        </React.Fragment>
+      ))}
+    </div>
+  );
 };
 
 /** Thin woven colour band. */
@@ -320,10 +356,26 @@ const LandingPage: React.FC = () => {
             </ul>
 
             <div className="mx-auto mt-7 max-w-sm">
-              <BuyButton onClick={openPaymentModal} label={`12 Courses for ${country.formattedPrice}`} />
-              <p className="mt-3 text-[13px] text-ink/55">
-                <span className="line-through">{country.formattedOriginalPrice}</span> · One-time payment · Ends in <Countdown className="font-semibold text-clay" />
+              <p className="mb-2.5 flex items-center justify-center gap-1.5 text-[13px] font-black uppercase tracking-wider text-clay">
+                <Clock size={15} strokeWidth={2.6} aria-hidden="true" /> 66% off ends in
               </p>
+              <CountdownBoxes />
+              <div className="mt-4">
+                <BuyButton onClick={openPaymentModal} label={`12 Courses for ${country.formattedPrice}`} />
+              </div>
+              <p className="mt-3 text-[13px] text-ink/55">
+                <span className="line-through">{country.formattedOriginalPrice}</span> · One-time payment
+              </p>
+
+              {/* free bonus */}
+              <div className="relative mt-6 flex items-center gap-3.5 rounded-2xl border-2 border-gold-light bg-[#fffbea] px-4 pb-3.5 pt-5 text-left">
+                <span className="absolute -top-3 left-4 rounded-full bg-gold-light px-3 py-0.5 text-[11px] font-black uppercase tracking-wider text-ink">Included free</span>
+                <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-ink text-[26px]">🎁</span>
+                <span>
+                  <span className="block font-heading text-[24px] leading-none text-ink">10,000+</span>
+                  <span className="mt-1 block text-[14.5px] text-ink/75">Models, Materials &amp; Textures</span>
+                </span>
+              </div>
             </div>
 
 
@@ -343,6 +395,29 @@ const LandingPage: React.FC = () => {
               ))}
             </dl>
           </div>
+        </section>
+
+        {/* ═══ 1-logos. SOFTWARE YOU LEARN ═══ */}
+        <section className="bg-ink px-5 py-9 text-ivory">
+          <p className="text-center text-[11px] font-bold uppercase tracking-[0.2em] text-ivory/55">12 courses included</p>
+          <ul className="mx-auto mt-5 grid max-w-md grid-cols-4 gap-x-2 gap-y-5 sm:max-w-xl">
+            {SOFTWARE_LOGOS.map(({ name, src, tile }) => (
+              <li key={name} className="flex flex-col items-center text-center">
+                <span className={`flex size-[52px] items-center justify-center overflow-hidden rounded-[14px] sm:size-[60px] ${tile ?? 'bg-[#2f3338]'}`}>
+                  <img
+                    src={src}
+                    alt=""
+                    width={60}
+                    height={60}
+                    loading="lazy"
+                    decoding="async"
+                    className={tile ? 'size-[62%]' : 'size-full scale-[1.12] object-cover'}
+                  />
+                </span>
+                <span className="mt-1.5 text-[11px] font-semibold leading-tight text-ivory/80">{name}</span>
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* ═══ 1a. WE HELP YOU TO ═══ */}
@@ -661,6 +736,13 @@ const LandingPage: React.FC = () => {
                 </button>
                 <p className="text-[11.5px] font-semibold uppercase tracking-[0.2em] text-gold-light">Complete bundle · {country.flag}</p>
                 <p className="mt-1.5 font-heading text-[24px]">All {COURSES.length} courses</p>
+                <ul className="mt-2.5 flex flex-wrap -space-x-1.5" aria-label="Software you learn">
+                  {SOFTWARE_LOGOS.map(({ name, src, tile }) => (
+                    <li key={name} title={name} className={`flex size-[30px] items-center justify-center overflow-hidden rounded-full ring-2 ring-ink ${tile ? tile.replace(/ring-\S+/g, '') : 'bg-[#2f3338]'}`}>
+                      <img src={src} alt={name} width={30} height={30} loading="lazy" decoding="async" className={tile ? 'size-[60%]' : 'size-full scale-[1.3] object-cover'} />
+                    </li>
+                  ))}
+                </ul>
                 <div className="mt-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
                   <span className="whitespace-nowrap font-heading text-[clamp(30px,9.5vw,38px)] leading-none">{country.formattedPrice}</span>
                   <span className="whitespace-nowrap text-[15px] text-ivory/35 line-through">{country.formattedOriginalPrice}</span>
